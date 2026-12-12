@@ -4,23 +4,30 @@ import { config } from '../config.js';
 // Returns true only when the email was actually delivered. Never throws: a mail
 // provider outage or an unverified sender must not block the invite/reset flow —
 // the caller gets the link back and can pass it on manually.
-export async function sendMail({ to, subject, text }) {
+export async function sendMail({ to, subject, text, from = config.mailFrom, replyTo, attachments }) {
+  const recipients = (Array.isArray(to) ? to : [to]).filter(Boolean);
+  if (!recipients.length) return false;
+
   if (!config.resendApiKey) {
-    console.log(`\n[mail:dev] To: ${to}\n[mail:dev] Subject: ${subject}\n${text}\n`);
+    console.log(`\n[mail:dev] To: ${recipients.join(', ')}\n[mail:dev] Subject: ${subject}\n${text}\n`);
     return false;
   }
 
   try {
+    const payload = { from, to: recipients, subject, text };
+    if (replyTo) payload.reply_to = replyTo;
+    if (attachments?.length) payload.attachments = attachments;
+
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${config.resendApiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: config.mailFrom, to: [to], subject, text }),
+      body: JSON.stringify(payload),
     });
     if (res.ok) return true;
     const detail = await res.text().catch(() => '');
-    console.warn(`[mail] Resend rejected email to ${to} (${res.status}): ${detail.slice(0, 300)}`);
+    console.warn(`[mail] Resend rejected email to ${recipients.join(', ')} (${res.status}): ${detail.slice(0, 300)}`);
   } catch (err) {
-    console.warn(`[mail] could not reach Resend for ${to}: ${err.message}`);
+    console.warn(`[mail] could not reach Resend for ${recipients.join(', ')}: ${err.message}`);
   }
   return false;
 }

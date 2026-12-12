@@ -57,18 +57,25 @@ publicApi.post('/leads', ingestLimiter, express.json({ limit: '6mb' }), async (r
   const { resume, ...data } = parse(leadInput, req.body);
 
   let resumeRef;
+  let attachments;
   if (resume?.content) {
     const buffer = Buffer.from(resume.content, 'base64');
     const filename = resume.filename.replace(/[^\w.\- ]/g, '_').slice(0, 120) || 'resume';
     const fileId = await saveBuffer('resumes', filename, buffer, 'application/octet-stream');
     resumeRef = { fileId, filename, size: buffer.length };
+    attachments = [{ filename, content: resume.content }];
   }
 
   const lead = await Lead.create({ ...data, resume: resumeRef });
 
-  // Ping the company inbox. Fire-and-forget: the lead is already stored, and
+  // Ping the company inboxes. Fire-and-forget: the lead is already stored, and
   // sendMail() never throws — a Resend outage must not fail the visitor's form.
-  sendMail({ to: config.leadNotifyEmail, ...leadEmail(lead) });
+  sendMail({
+    to: config.leadNotifyEmails,
+    replyTo: lead.email,
+    attachments,
+    ...leadEmail(lead),
+  });
 
   res.status(201).json({ ok: true, id: lead._id });
 });

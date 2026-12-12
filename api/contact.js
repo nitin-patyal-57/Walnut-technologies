@@ -88,9 +88,14 @@ async function sendViaResend({ subject, text, replyTo, attachment }) {
     throw err;
   }
 
+  const toEmails = (process.env.CONTACT_TO_EMAIL || 'contact@walnutmedical.in,hr.mgr@walnutmedical.in')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   const payload = {
     from: process.env.CONTACT_FROM_EMAIL || 'Walnut Technologies <onboarding@resend.dev>',
-    to: [process.env.CONTACT_TO_EMAIL || 'contact@walnutmedical.in'],
+    to: toEmails,
     reply_to: replyTo,
     subject,
     text,
