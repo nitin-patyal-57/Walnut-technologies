@@ -94,7 +94,7 @@ async function sendViaResend({ subject, text, replyTo, attachment }) {
     .filter(Boolean);
 
   const payload = {
-    from: process.env.CONTACT_FROM_EMAIL || 'Walnut Technologies <onboarding@resend.dev>',
+    from: process.env.CONTACT_FROM_EMAIL || process.env.MAIL_FROM || 'Walnut Technologies <onboarding@resend.dev>',
     to: toEmails,
     reply_to: replyTo,
     subject,
@@ -314,6 +314,9 @@ export default async function handler(req, res) {
 
     if (stored.status === 'rejected' && stored.reason?.code !== 'NOT_CONFIGURED') {
       console.error('Lead not stored in admin:', stored.reason?.message);
+    }
+    if (emailed.status === 'rejected' && emailed.reason?.code !== 'NOT_CONFIGURED') {
+      console.error('Lead email failed:', emailed.reason?.message);
     }
     // Only fail the visitor if neither channel received the submission.
     if (stored.status === 'rejected' && emailed.status === 'rejected') {

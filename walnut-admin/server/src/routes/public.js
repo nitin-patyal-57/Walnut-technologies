@@ -68,9 +68,9 @@ publicApi.post('/leads', ingestLimiter, express.json({ limit: '6mb' }), async (r
 
   const lead = await Lead.create({ ...data, resume: resumeRef });
 
-  // Ping the company inboxes. Fire-and-forget: the lead is already stored, and
-  // sendMail() never throws — a Resend outage must not fail the visitor's form.
-  sendMail({
+  // Ping the company inboxes. Await so serverless runtimes (Vercel) do not
+  // freeze before the Resend request finishes; sendMail() never throws.
+  await sendMail({
     to: config.leadNotifyEmails,
     replyTo: lead.email,
     attachments,
