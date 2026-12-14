@@ -2,89 +2,29 @@ import { useRef, useEffect, useState } from 'react';
 import { FiArrowLeft, FiArrowRight, FiCheckCircle, FiShield, FiCpu, FiWifi, FiBattery, FiRadio, FiHardDrive, FiMonitor, FiSettings } from 'react-icons/fi';
 import Picture from '../components/Picture';
 
+// The four soundbox lines we market, in catalogue order with the catalogue
+// copy. Brand-specific builds (SBI, Paytm, BharatPe, ...) are deliberately not
+// listed one by one.
 const brandedSoundboxes = [
-  { image: '/images/products/RTOS.webp', name: 'RTOS' },
-  { image: '/images/products/DQR.webp', name: 'DQR' },
-  { image: '/images/products/LDQR.webp', name: 'LDQR' },
   {
-    image: '/images/fintech%20soudbox/sbi_payments_qr_4k_white_transparent.webp',
-    name: 'SBI Payment Device',
-    details: ['Common soundbox', '2000 mAh battery', 'QR sticker', '4G SIM network', '4 switch types', 'Speaker'],
+    image: '/images/products/card-all-in-one.webp',
+    title: 'All in one',
+    description: 'On-device QR generation with EMV tap and chip insert, and a certified PIN pad.',
   },
   {
-    image: '/images/fintech%20soudbox/paytm_qr_4k_white_transparent.webp',
-    name: 'Paytm Payment Device',
-    details: ['2000 mAh battery', 'QR scanner', '57 mm speaker', 'Single or dual SIM', '4G/2G connectivity', 'Removable battery', 'QR standee'],
+    image: '/images/products/card-dqr.webp',
+    title: 'DQR — Digital QR',
+    description: 'High-contrast LCD for dynamic QR and clear transaction visibility.',
   },
   {
-    image: '/images/fintech%20soudbox/mswipe_qr_4k_white_transparent.webp',
-    name: 'Mswipe Payment Device',
-    details: ['2600 mAh battery', 'QR', '57 mm speaker', 'Merchant segment display', 'Single SIM', '4G/2G connectivity', '4 button types', 'Non-removable battery'],
+    image: '/images/products/card-ldqr.webp',
+    title: 'LDQR — Large display',
+    description: '10″ touchscreen, 2.4″ merchant display, keyboard and NFC tap-and-pay.',
   },
   {
-    image: '/images/fintech%20soudbox/hdfc_payzapp_qr_4k_white_transparent.webp',
-    name: 'HDFC Payment Device',
-    details: ['2600 mAh battery', 'QR code standee', '40 mm Miller speaker', 'Dual SIM available', '4G/2G connectivity'],
-  },
-  {
-    image: '/images/fintech%20soudbox/bharatpe_qr_4k_white_transparent.webp',
-    name: 'BharatPe Payment Device',
-    details: ['Non-removable button', '2000 mAh battery', 'QR sticker', '57 mm loud speaker', '4G/2G connectivity', '5 switch types'],
-  },
-  {
-    image: '/images/fintech%20soudbox/airtel_payments_bank_qr_4k_white_transparent.webp',
-    name: 'Airtel Payment Device',
-    details: ['Common soundbox', '2000 mAh battery', 'QR sticker', '4G SIM network', '4 switch types', 'Speaker'],
-  },
-];
-
-const commonSoundboxDetails = ['USB-C charging port', 'LED charging indicator', 'Reset button'];
-
-const soundboxProducts = [
-  {
-    id: 'rtos',
-    name: 'RTOS',
-    tagline: 'All In One',
-    image: '/images/products/RTOS.webp',
-    description: 'All-in-one RTOS-based soundbox with multiple display configurations to suit every merchant need. Features QR generation and built-in keyboard for seamless payment operations.',
-    features: [
-      { label: '3.47" LCD Display', desc: 'Large customer-facing display for clear transaction visibility' },
-      { label: '2.8" LCD Display', desc: 'Compact LCD option for space-efficient deployment' },
-      { label: 'Segment Display', desc: 'Cost-effective segment display for basic transactions' },
-      { label: '2.4" Merchant Display', desc: 'Dedicated merchant-side display for operation feedback' },
-      { label: 'QR Generation', desc: 'On-device QR code generation for instant payment acceptance' },
-      { label: 'Built-in Keyboard', desc: 'Physical keyboard for quick amount entry and navigation' },
-    ],
-  },
-  {
-    id: 'dqr',
-    name: 'DQR',
-    tagline: 'Digital QR',
-    image: '/images/products/DQR.webp',
-    description: 'Digital QR soundbox with LCD display for clear transaction visibility. A compact and efficient design built for modern payment acceptance with high-contrast digital display.',
-    features: [
-      { label: 'Digital QR Display', desc: 'High-contrast LCD for clear QR code presentation' },
-      { label: 'LCD Screen', desc: 'Bright display for transaction amount and confirmation' },
-      { label: 'Compact Design', desc: 'Space-saving form factor for any counter setup' },
-      { label: 'Clear Audio', desc: 'Loud and clear payment confirmation alerts' },
-      { label: 'Fast Processing', desc: 'Quick transaction processing for minimal wait times' },
-      { label: 'Easy Deployment', desc: 'Plug-and-play setup with minimal configuration' },
-    ],
-  },
-  {
-    id: 'ldqr',
-    name: 'LDQR',
-    tagline: 'Large Display QR',
-    image: '/images/products/LDQR.webp',
-    description: 'Premium soundbox with a 10-inch touchscreen customer display and 2.4-inch merchant display with keyboard. Generate custom QR codes and accept NFC tap-and-pay contactless payments.',
-    features: [
-      { label: '10" Touch Screen', desc: 'Large interactive customer display for engagement' },
-      { label: '2.4" Merchant Display', desc: 'Dedicated screen for merchant-side operations' },
-      { label: 'Built-in Keyboard', desc: 'Physical keyboard for QR code generation and navigation' },
-      { label: 'Custom QR Generation', desc: 'Generate merchant-specific QR codes on demand' },
-      { label: 'NFC Tap and Pay', desc: 'Contactless payment acceptance via NFC technology' },
-      { label: 'Contactless Payments', desc: 'Support for tap-to-pay cards and mobile wallets' },
-    ],
+    image: '/images/products/card-payment-soundbox.webp',
+    title: 'Payment soundbox',
+    description: '4G/2G, NB-IoT, Bluetooth and Wi-Fi smart payment speakers.',
   },
 ];
 
@@ -190,7 +130,7 @@ export default function ProductShowcase({ onBack }) {
                 <p className="text-blue-500 font-semibold text-xs uppercase tracking-wider mb-1">Our Products</p>
                 <h2 className="text-2xl md:text-3xl font-bold text-[#0f172a]">Soundbox Models</h2>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 gap-2 lg:hidden">
                 <button
                   type="button"
                   onClick={() => scrollBrandedSoundboxes(-1)}
@@ -218,43 +158,27 @@ export default function ProductShowcase({ onBack }) {
               aria-label="Soundbox product images"
               tabIndex={0}
             >
-              {brandedSoundboxes.map((product) => {
-                const model = soundboxProducts.find((item) => item.name === product.name);
-                const details = product.details
-                  || model?.features.slice(0, 3).map((feature) => feature.label)
-                  || [];
-                return (
-                  <article
-                    key={product.image}
-                    className="w-[82%] shrink-0 snap-start overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm sm:w-[48%] lg:w-[calc((100%-2.5rem)/3)]"
-                  >
-                    <div className="relative flex h-[230px] items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-white to-blue-50 p-3 sm:h-[270px] lg:h-[300px]">
-                      <Picture
-                        src={product.image}
-                        alt={`${product.name} soundbox`}
-                        sizes="(max-width: 640px) 82vw, (max-width: 1024px) 48vw, 460px"
-                        loading="lazy"
-                        decoding="async"
-                        className="relative z-10 h-full w-full object-contain object-center"
-                      />
-                    </div>
-                    <div className="p-3">
-                      <h3 className="mb-1 text-lg font-bold text-slate-900">{product.name}</h3>
-                      {model && (
-                        <p className="mb-2 line-clamp-2 text-[13px] leading-relaxed text-slate-600">{model.description}</p>
-                      )}
-                      <ul className="grid grid-cols-2 gap-1.5">
-                        {[...details, ...commonSoundboxDetails].map((detail) => (
-                          <li key={detail} className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-medium leading-tight text-blue-700">
-                            <FiCheckCircle className="h-3 w-3 shrink-0 text-blue-600" />
-                            <span>{detail}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </article>
-                );
-              })}
+              {brandedSoundboxes.map((product) => (
+                <article
+                  key={product.title}
+                  className="w-[82%] shrink-0 snap-start overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-sm sm:w-[48%] lg:w-[calc((100%-3.75rem)/4)]"
+                >
+                  <div className="relative flex h-[230px] items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-white to-blue-50 p-3 sm:h-[270px] lg:h-[300px]">
+                    <Picture
+                      src={product.image}
+                      alt={product.title}
+                      sizes="(max-width: 640px) 82vw, (max-width: 1024px) 48vw, 460px"
+                      loading="lazy"
+                      decoding="async"
+                      className="relative z-10 h-full w-full object-contain object-center"
+                    />
+                  </div>
+                  <div className="p-4">
+                    <h3 className="mb-1 text-lg font-bold text-slate-900">{product.title}</h3>
+                    <p className="text-[13px] leading-relaxed text-slate-600">{product.description}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>

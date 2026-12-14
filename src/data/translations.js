@@ -342,7 +342,7 @@ const enTranslations = {
       products: 'We manufacture across four divisions:\n\n- **Neuro Rehab** \u2014 AI-assisted rehabilitation & gait training\n- **Medical** \u2014 ISO 13485 Certified\n- **Fintech** \u2014 NPCI, RBI, PCI DSS Certified\n- **Automotive** \u2014 Industrial grade electronics\n\nWhich division interests you?',
       robotics: 'Our robotics division includes:\n- WalkLab Gait Training System\n\nAI-assisted therapy with real-time patient monitoring and tele-rehab capabilities.',
       medical: 'Our medical devices include:\n- Digital Blood Pressure Monitor\n- IR Thermometer\n- Oxygen Concentrator\n- Walnut Compressor Nebulizer\n\nISO 13485 certified.',
-      fintech: 'Our fintech payment systems include:\n- Single SIM Model\n- Double SIM Model\n- With Display Model\n- Common Model\n- DQR: Double Display\n- All in One\n\nEMV L1/L2 certified, NPCI & RBI compliant.',
+      fintech: 'Our fintech payment systems include:\n- All in one\n- DQR — Digital QR\n- LDQR — Large display\n- Payment soundbox\n\nEMV L1/L2 certified, NPCI & RBI compliant.',
       automotive: 'Our automotive division provides:\n- Cluster Displays\n- Harvester Electronics\n\nIndustrial grade, durable designs for demanding environments.',
       process: 'Our 6-step manufacturing process:\n1. Consultation\n2. Design & Engineering\n3. PCB Fabrication\n4. Production\n5. Certification & Testing\n6. Delivery & Support\n\nWant to discuss your project?',
       capabilities: 'Our key capabilities:\n- 150,000 sq.ft facility\n- ISO 13485 & ISO 9001 Certified\n- CE, FCC, PCI-DSS compliance\n- 600+ Engineers\n- 500K+ Units/Month',
