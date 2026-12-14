@@ -418,7 +418,7 @@ function DivisionsPreview() {
     },
     {
       num: '03',
-      title: 'Single Sim Model',
+      title: 'Soundbox',
       category: t('divisions.fintech'),
       desc: 'NPCI, RBI, PCI DSS Certified',
       image: '/images/products/boxsound-home.webp',
