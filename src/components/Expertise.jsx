@@ -5,6 +5,7 @@ import { FiArrowRight } from 'react-icons/fi';
 import { useLanguage } from '../context/LanguageContext';
 import Picture from '../components/Picture';
 import CtaSection from './CtaSection';
+import { isSectionVisible } from '../lib/sections';
 
 const expertiseAreas = [
   {
@@ -82,9 +83,16 @@ export default function Expertise() {
 
   const translatedAreas = t('expertise.areas');
 
+  // Admin > Content > Section Visibility can take any of these blocks offline.
+  const showHero = isSectionVisible('expertise', 'hero');
+  const showGrid = isSectionVisible('expertise', 'grid');
+  const showCta = isSectionVisible('expertise', 'cta');
+  if (!showHero && !showGrid && !showCta) return null;
+
   return (
     <div className="bg-white min-h-screen">
       {/* ═══ HERO ═══ */}
+      {showHero && (
       <section ref={heroRef} className="relative min-h-[70vh] flex items-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-slate-50 via-white to-blue-50/40" />
         <div className="absolute top-24 right-16 w-72 h-72 bg-blue-100/40 rounded-full blur-3xl" />
@@ -166,8 +174,10 @@ export default function Expertise() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══ EXPERTISE GRID — evolution-card pattern from About ═══ */}
+      {showGrid && (
       <section ref={gridRef} className="py-14 lg:py-16 bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -263,7 +273,8 @@ export default function Expertise() {
           </div>
         </div>
       </section>
-      <CtaSection />
+      )}
+      {showCta && <CtaSection />}
     </div>
   );
 }

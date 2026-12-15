@@ -7,6 +7,7 @@ import {
   FiX, FiMail, FiCheck, FiSend, FiUser, FiAlertCircle
 } from 'react-icons/fi';
 import { resources, brand } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 import { sendResourceRequest } from '../utils/sendEmail';
 import { trackEvent } from '../lib/analytics';
 
@@ -386,10 +387,14 @@ export default function Resources() {
   // Categories with nothing in them are not offered: an empty "Whitepaper"
   // tab only leads to the "No resources found" state.
   const activeFilters = filters.filter((f) => counts[f] > 0);
+  const showHero = isSectionVisible('resources', 'hero');
+  const showList = isSectionVisible('resources', 'list');
+  const showCta = isSectionVisible('resources', 'cta');
 
   return (
     <div className="bg-white min-h-screen">
       {/* Hero Section */}
+      {showHero && (
       <section ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/10 rounded-full blur-[120px]" />
@@ -460,9 +465,11 @@ export default function Resources() {
           </svg>
         </div>
       </section>
+      )}
 
       {/* Filters & Content */}
-      <section ref={contentRef} className="py-12 lg:py-16">
+      {showList && (
+      <section ref={contentRef} className={`${showHero ? 'py-12 lg:py-16' : 'pt-24 pb-12 lg:pt-28 lg:pb-16'}`}>
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           {/* Filter bar */}
           <motion.div
@@ -567,8 +574,10 @@ export default function Resources() {
           </AnimatePresence>
         </div>
       </section>
+      )}
 
       {/* CTA Section */}
+      {showCta && (
       <section className="py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-blue-600/10 rounded-full blur-[120px]" />
@@ -604,6 +613,7 @@ export default function Resources() {
           </motion.div>
         </div>
       </section>
+      )}
 
       {/* Request Modal */}
       <AnimatePresence>

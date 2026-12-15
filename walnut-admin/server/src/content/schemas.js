@@ -325,6 +325,133 @@ export const COLLECTIONS = [
 
   // ── Site structure ──
   {
+    key: 'sectionVisibility',
+    label: 'Section Visibility',
+    group: 'Site Structure',
+    kind: 'single',
+    description:
+      'Show or hide individual sections of the website without deleting their content. ' +
+      'Set a section to Hidden and publish — it disappears from the live site on the next build. ' +
+      'Anything still set to Visible (or not listed here) keeps showing as it does today.',
+    fields: [
+      {
+        name: 'home',
+        label: 'Home page',
+        type: 'object',
+        help: 'Sections of the home page, in the order they appear.',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'stats', label: 'Stats strip (500K+ units, ISO badges)', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'process', label: 'End-to-end production process', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'divisions', label: 'What we do (divisions preview)', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'journey', label: 'Our journey timeline', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'clients', label: 'Trusted-by logos and certifications', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'career',
+        label: 'Career page',
+        type: 'object',
+        help: 'Sections of the Careers page, in the order they appear.',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'why', label: 'Why Walnut / benefits', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'culture', label: 'Life at Walnut (culture)', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'teams', label: 'Teams you can join', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'hiring', label: 'Hiring process', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'openings', label: 'Job openings', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'about',
+        label: 'About page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'stats', label: 'Stats cards', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'story', label: 'Our story', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'team', label: 'People behind the technology', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'values', label: 'Quality mindset / values', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'process',
+        label: 'Process page',
+        type: 'object',
+        fields: [
+          { name: 'steps', label: 'Production process steps', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'industry4', label: 'Industry 4.0 technologies', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'impact', label: 'Impact & benefits', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'expertise',
+        label: 'Expertise page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'grid', label: 'Expertise areas grid', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'solutions',
+        label: 'Solutions page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'features', label: 'Features / innovations', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'stats', label: 'Stats strip', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'divisions', label: 'Divisions & products', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'resources',
+        label: 'Resources page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'list', label: 'Resource list', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'news',
+        label: 'News page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'list', label: 'News list', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'cta', label: 'Bottom call-to-action', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'contact',
+        label: 'Contact page',
+        type: 'object',
+        fields: [
+          { name: 'hero', label: 'Hero banner', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'info', label: 'Contact details', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+          { name: 'form', label: 'Contact form', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+      {
+        name: 'chat',
+        label: 'Site-wide',
+        type: 'object',
+        help: 'Components that appear on every page.',
+        fields: [
+          { name: 'widget', label: 'Chat widget', type: 'select', options: ['Visible', 'Hidden'], defaultValue: 'Visible' },
+        ],
+      },
+    ],
+  },
+  {
     key: 'pages',
     label: 'Pages',
     group: 'Site Structure',

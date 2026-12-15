@@ -18,7 +18,9 @@ export function emptyValue(field) {
     case 'number':
       return null;
     default:
-      return '';
+      // select/checkbox and friends carry a schema default (e.g. "Visible")
+      // so a freshly added item starts in the state the schema describes.
+      return field.defaultValue ?? '';
   }
 }
 
@@ -134,15 +136,17 @@ export function FieldInput({ field, value, onChange, idPrefix, readOnly, data })
     case 'number':
       input = <input {...common} type="number" className="input sm:max-w-[160px]" min={field.min} max={field.max} value={value ?? ''} onChange={(e) => onChange(e.target.value === '' ? null : Number(e.target.value))} />;
       break;
-    case 'select':
+    case 'select': {
+      const current = value ?? field.defaultValue ?? '';
       input = (
-        <select {...common} className="input" value={value ?? ''} onChange={(e) => onChange(e.target.value)}>
+        <select {...common} className="input" value={current} onChange={(e) => onChange(e.target.value)}>
           {!field.required && <option value="">—</option>}
-          {field.required && !value && <option value="" disabled>Choose…</option>}
+          {field.required && !current && <option value="" disabled>Choose…</option>}
           {field.options.map((o) => <option key={o} value={o}>{o}</option>)}
         </select>
       );
       break;
+    }
     case 'tags':
       input = readOnly ? <p>{(value || []).join(', ')}</p> : <TagsInput id={id} value={value} onChange={onChange} max={field.max} />;
       break;

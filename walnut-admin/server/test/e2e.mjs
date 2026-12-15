@@ -168,6 +168,22 @@ check('rollback restores version', r.status === 200, r);
 r = await call(a, 'GET', '/api/public/content');
 check('public content rolled back', r.data.content.brand.tagline === 'Electronics for the World', r.data.content.brand.tagline);
 
+// Section Visibility: toggle career.openings to Hidden, publish, then restore
+r = await call(a, 'GET', '/api/content/sectionVisibility');
+check('sectionVisibility loads all groups', r.status === 200 && r.data.draft?.career?.openings === 'Visible', r.data);
+const visDraft = r.data.draft;
+r = await call(a, 'PUT', '/api/content/sectionVisibility', {
+  data: { ...visDraft, career: { ...visDraft.career, openings: 'Hidden' } },
+  baseUpdatedAt: r.data.draftUpdatedAt ?? null,
+});
+check('sectionVisibility draft saves Hidden toggle', r.status === 200 && r.data.draft.career.openings === 'Hidden', r);
+r = await call(a, 'POST', '/api/content/publish', { note: 'Hide job openings' });
+check('sectionVisibility publishes', r.status === 200, r);
+r = await call(a, 'GET', '/api/public/content');
+check('public content reflects Hidden section', r.data.content.sectionVisibility?.career?.openings === 'Hidden', r.data?.content?.sectionVisibility);
+r = await call(a, 'POST', `/api/content/versions/${initial._id}/restore`);
+check('sectionVisibility restored to Visible', r.status === 200, r);
+
 // Lead ingest
 let res = await fetch(BASE + '/api/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ingest-key': 'wrong' }, body: JSON.stringify({ type: 'contact', name: 'X', email: 'x@y.com' }) });
 check('ingest rejects bad key', res.status === 403, res.status);

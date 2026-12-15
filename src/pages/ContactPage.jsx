@@ -12,6 +12,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { sendContactEmail } from '../utils/sendEmail';
 import Picture from '../components/Picture';
 import { trackEvent } from '../lib/analytics';
+import { isSectionVisible } from '../lib/sections';
 
 export default function ContactPage() {
   const ref = useRef(null);
@@ -91,6 +92,11 @@ export default function ContactPage() {
     }
   };
 
+  const show = (name) => isSectionVisible('contact', name);
+  const showHero = show('hero');
+  const showInfo = show('info');
+  const showForm = show('form');
+
   return (
     <div className="min-h-screen bg-white">
       <SEO
@@ -100,6 +106,7 @@ export default function ContactPage() {
         keywords="contact Walnut Technologies, electronics manufacturer contact, OEM inquiry, medical device manufacturer India"
       />
       {/* Hero Section */}
+      {showHero && (
       <section className="relative overflow-hidden bg-slate-50">
         <div ref={ref} className="mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-12 lg:pt-24 lg:pb-16">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
@@ -165,9 +172,11 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Contact Info Cards */}
-      <section className="py-12 bg-white">
+      {showInfo && (
+      <section className={`bg-white ${showHero ? 'py-12' : 'pt-24 pb-12'}`}>
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {contactCards.map((card, index) => {
@@ -208,9 +217,11 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Form + Map Section */}
-      <section className="py-12 bg-slate-50">
+      {showForm && (
+      <section className={`bg-slate-50 ${showHero || showInfo ? 'py-12' : 'pt-24 pb-12'}`}>
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-3 gap-8 lg:gap-12">
             {/* Contact Form */}
@@ -426,6 +437,7 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      )}
 
     </div>
   );

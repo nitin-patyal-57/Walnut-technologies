@@ -9,6 +9,7 @@ import {
   FiPackage, FiSettings
 } from 'react-icons/fi';
 import Picture from '../components/Picture';
+import { isSectionVisible } from '../lib/sections';
 
 function AnimatedSection({ children, className = '', delay = 0 }) {
   const ref = useRef(null);
@@ -30,6 +31,8 @@ export default function AboutPage() {
   const heroRef = useRef(null);
   const isInView = useInView(heroRef, { once: true, margin: '-50px' });
   const { t } = useLanguage();
+  const show = (name) => isSectionVisible('about', name);
+  const showHero = show('hero');
 
   return (
     <div className="bg-white min-h-screen">
@@ -41,6 +44,7 @@ export default function AboutPage() {
       />
 
       {/* HERO */}
+      {showHero && (
       <section ref={heroRef} className="relative min-h-[90vh] flex items-center overflow-hidden">
         {/* Background image */}
         <div className="absolute inset-0">
@@ -112,9 +116,11 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* STATS BAR — overlapping hero */}
-      <section className="relative -mt-16 z-20">
+      {show('stats') && (
+      <section className={`relative z-20 ${showHero ? '-mt-16' : 'pt-24'}`}>
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
@@ -135,10 +141,12 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════
           WHO WE ARE — Magazine style with overlapping images
       ═══════════════════════════════════════════════════════════════ */}
+      {show('story') && (
       <section className="py-10 lg:py-14">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-10 items-center">
@@ -193,10 +201,12 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════
           OUR PEOPLE — Team section with badges
       ═══════════════════════════════════════════════════════════════ */}
+      {show('team') && (
       <section className="py-10 lg:py-14">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-10 items-center">
@@ -281,10 +291,12 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════
           QUALITY COMMITMENT — With process steps
       ═══════════════════════════════════════════════════════════════ */}
+      {show('values') && (
       <section className="py-10 lg:py-14 bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-2 gap-12 items-center">
@@ -349,10 +361,12 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* ═══════════════════════════════════════════════════════════════
           CTA
       ═══════════════════════════════════════════════════════════════ */}
+      {show('cta') && (
       <section className="relative py-10 lg:py-14 overflow-hidden">
         <div className="absolute inset-0">
           <Picture sizes="100vw" loading="lazy" decoding="async"
@@ -389,6 +403,7 @@ export default function AboutPage() {
           </AnimatedSection>
         </div>
       </section>
+      )}
     </div>
   );
 }

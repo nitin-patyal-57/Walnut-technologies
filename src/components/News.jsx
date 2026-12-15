@@ -6,6 +6,7 @@ import {
   FiX, FiShare2
 } from 'react-icons/fi';
 import { news } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 import Picture from '../components/Picture';
 
 const categoryConfig = {
@@ -508,10 +509,14 @@ export default function News() {
 
   const featured = filteredNews[0];
   const rest = filteredNews.slice(1);
+  const showHero = isSectionVisible('news', 'hero');
+  const showList = isSectionVisible('news', 'list');
+  const showCta = isSectionVisible('news', 'cta');
 
   return (
     <div className="bg-white min-h-screen">
       {/* Hero Section */}
+      {showHero && (
       <section ref={heroRef} className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-600/10 rounded-full blur-[120px]" />
@@ -581,9 +586,11 @@ export default function News() {
           </svg>
         </div>
       </section>
+      )}
 
       {/* Filters & Content */}
-      <section ref={contentRef} className="py-12 lg:py-16">
+      {showList && (
+      <section ref={contentRef} className={`${showHero ? 'py-12 lg:py-16' : 'pt-24 pb-12 lg:pt-28 lg:pb-16'}`}>
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           {/* Filter bar */}
           <motion.div
@@ -738,8 +745,10 @@ export default function News() {
           </AnimatePresence>
         </div>
       </section>
+      )}
 
       {/* CTA Section */}
+      {showCta && (
       <section className="py-16 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 relative overflow-hidden">
         <div className="absolute inset-0">
           <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-cyan-600/10 rounded-full blur-[120px]" />
@@ -777,6 +786,7 @@ export default function News() {
           </motion.div>
         </div>
       </section>
+      )}
       {/* News Detail Modal */}
       <AnimatePresence>
         {selectedNews && (

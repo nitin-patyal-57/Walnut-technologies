@@ -7,6 +7,7 @@ import {
   FiAward, FiClock, FiDollarSign, FiHeart, FiLock, FiUsers, FiArrowRight
 } from 'react-icons/fi';
 import { process, industryFourTechnologies, impactBenefits } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 import { useLanguage } from '../context/LanguageContext';
 import Picture from '../components/Picture';
 
@@ -58,6 +59,8 @@ function ProcessSteps() {
   const { t } = useLanguage();
   const topRow = process.slice(0, 5);
   const bottomRow = process.slice(5, 10);
+
+  if (!isSectionVisible('process', 'steps')) return null;
 
   return (
     <section className="py-16 bg-white">
@@ -173,6 +176,7 @@ function ProcessSteps() {
 
 function TechSection() {
   const { t } = useLanguage();
+  if (!isSectionVisible('process', 'industry4')) return null;
   return (
     <section className="py-16 bg-gradient-to-br from-slate-50 to-blue-50/30">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
@@ -223,6 +227,7 @@ function TechSection() {
 
 function ImpactSection() {
   const { t } = useLanguage();
+  if (!isSectionVisible('process', 'impact')) return null;
   return (
     <section className="py-16">
       <div className="mx-auto px-4 sm:px-6 lg:px-8">
@@ -273,11 +278,19 @@ function ImpactSection() {
 
 export default function Process() {
   const { t } = useLanguage();
+  const showCta = isSectionVisible('process', 'cta');
+  const anyVisible =
+    isSectionVisible('process', 'steps') ||
+    isSectionVisible('process', 'industry4') ||
+    isSectionVisible('process', 'impact') ||
+    showCta;
+  if (!anyVisible) return null;
   return (
     <section id="process" className="relative bg-white">
       <ProcessSteps />
       <TechSection />
       <ImpactSection />
+      {showCta && (
       <section className="py-12">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -305,6 +318,7 @@ export default function Process() {
           </motion.div>
         </div>
       </section>
+      )}
     </section>
   );
 }

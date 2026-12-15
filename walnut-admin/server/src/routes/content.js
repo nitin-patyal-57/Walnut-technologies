@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
-import { loadAllContent, publishedSnapshot, same, triggerDeploy } from '../lib/content.js';
+import { defaultContentValue, loadAllContent, publishedSnapshot, same, triggerDeploy } from '../lib/content.js';
 import { badRequest, conflict, notFound, parse } from '../lib/http.js';
 import { COLLECTIONS, getCollection, validateCollection } from '../content/schemas.js';
 import { requirePermission } from '../middleware/auth.js';
@@ -112,12 +112,14 @@ router.post('/versions/:id/restore', requirePermission('content:publish'), async
 router.get('/:key', requirePermission('content:read'), async (req, res) => {
   const def = definitionOr404(req.params.key);
   const doc = await Content.findOne({ key: def.key });
-  const empty = def.kind === 'list' ? [] : {};
+  const fallback = defaultContentValue(def);
+  const published = doc?.published ?? fallback;
+  const draft = doc?.draft ?? fallback;
   res.json({
     definition: def,
-    draft: doc?.draft ?? empty,
-    published: doc?.published ?? empty,
-    changed: doc ? !same(doc.draft, doc.published) : false,
+    draft,
+    published,
+    changed: doc ? !same(draft, published) : false,
     draftUpdatedAt: doc?.draftUpdatedAt,
     publishedAt: doc?.publishedAt,
   });
@@ -164,14 +166,14 @@ router.put('/:key', requirePermission('content:edit'), async (req, res) => {
   }
 
   await audit(req, 'content.saved', { target: def.key, meta: { count: countOf(def, data) } });
-  res.json({ draft: doc.draft, changed: !same(doc.draft, doc.published), draftUpdatedAt: doc.draftUpdatedAt });
+  res.json({ draft: doc.draft, changed: !same(doc.draft, doc.published ?? defaultContentValue(def)), draftUpdatedAt: doc.draftUpdatedAt });
 });
 
 router.post('/:key/discard', requirePermission('content:edit'), async (req, res) => {
   const def = definitionOr404(req.params.key);
   const doc = await Content.findOne({ key: def.key });
   if (!doc) throw notFound();
-  doc.draft = doc.published;
+  doc.draft = doc.published ?? defaultContentValue(def);
   doc.draftUpdatedAt = new Date();
   doc.draftUpdatedBy = req.user._id;
   doc.markModified('draft');

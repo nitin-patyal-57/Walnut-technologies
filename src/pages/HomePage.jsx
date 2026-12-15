@@ -12,6 +12,7 @@ import SEO from '../components/SEO';
 import { useLanguage } from '../context/LanguageContext';
 import Picture from '../components/Picture';
 import { journey, clientLogos, certifications as certificationList, trustSignals } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 import { scrollBehavior } from '../utils/motion';
 import imgV from '../utils/imgVersion';
 
@@ -98,13 +99,19 @@ function JourneySection() {
     track.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
   }, [milestoneIndex]);
 
+  // Admin > Content > Section Visibility can take either of the two blocks
+  // this component renders offline: the production-process strip and the
+  // journey carousel.
+  const showProcess = isSectionVisible('home', 'process');
+  const showJourney = isSectionVisible('home', 'journey') && milestones.length > 0;
   // An emptied list in the admin hides the section rather than crashing on
   // milestones[0] below.
-  if (!milestones.length) return null;
+  if (!showProcess && !showJourney) return null;
 
   return (
     <section className="relative overflow-hidden" ref={ref}>
       {/* Production Process - Hexagonal Grid */}
+      {showProcess && (
       <div className="bg-white py-2 md:py-3 flex-shrink-0">
         <div className="w-full px-2">
           
@@ -207,8 +214,10 @@ function JourneySection() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Journey Section */}
+      {showJourney && (
       <div className="relative bg-gradient-to-br from-slate-50 via-white to-blue-50/30 py-3 md:py-4 overflow-hidden">
         {/* Decorative background blurs */}
         <div className="absolute top-0 left-1/4 w-48 h-48 bg-blue-100/40 rounded-full blur-3xl" />
@@ -390,6 +399,7 @@ function JourneySection() {
           </motion.div>
         </div>
       </div>
+      )}
     </section>
   );
 }
@@ -809,12 +819,14 @@ function CTASection() {
                       Get in Touch
                       <FiArrowUpRight className="w-4 h-4" />
                     </Link>
+                    {isSectionVisible('home', 'divisions') && (
                     <button
                       onClick={() => document.getElementById('divisions-preview')?.scrollIntoView({ behavior: scrollBehavior() })}
                       className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-200 hover:border-slate-300 hover:shadow-md text-slate-700 text-sm font-semibold rounded-xl transition-all duration-300"
                     >
                       View Solutions
                     </button>
+                    )}
                   </div>
                 </motion.div>
               </div>
@@ -855,12 +867,12 @@ export default function HomePage({ onOpenSchedule }) {
         path="/"
         keywords="walnut technologies, electronics manufacturer india, OEM ODM manufacturer, medical devices, payment systems, automotive electronics, IoT devices, POS terminals, oxygen concentrators, PCB design, SMT assembly, soundbox manufacturer india, medical device manufacturer india, electronics manufacturer mohali, embedded systems company india, contract electronics manufacturing india"
       />
-      <Hero onOpenSchedule={onOpenSchedule} />
-      <HeroStats />
-      <DivisionsPreview />
+      {isSectionVisible('home', 'hero') && <Hero onOpenSchedule={onOpenSchedule} />}
+      {isSectionVisible('home', 'stats') && <HeroStats />}
+      {isSectionVisible('home', 'divisions') && <DivisionsPreview />}
       <JourneySection />
-      <ClientsCertifications />
-      <CTASection />
+      {isSectionVisible('home', 'clients') && <ClientsCertifications />}
+      {isSectionVisible('home', 'cta') && <CTASection />}
     </div>
   );
 }

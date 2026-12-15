@@ -20,4 +20,5 @@ export const careers = Array.isArray(data.careers) ? data.careers : [];
 export const resources = data.resources;
 export const news = data.news;
 export const chatbot = data.chatbot;
+export const sectionVisibility = data.sectionVisibility || {};
 export const pages = Array.isArray(data.pages) ? data.pages : [];

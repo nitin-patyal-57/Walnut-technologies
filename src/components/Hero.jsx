@@ -5,6 +5,7 @@ import { useLanguage } from '../context/LanguageContext';
 import Picture from '../components/Picture';
 import Button from './ui/Button';
 import { scrollBehavior } from '../utils/motion';
+import { isSectionVisible } from '../lib/sections';
 
 export default function Hero({ onOpenSchedule }) {
   const { t } = useLanguage();
@@ -74,6 +75,7 @@ export default function Hero({ onOpenSchedule }) {
                     {t('hero.cta1')}
                     <FiArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                   </Button>
+                  {isSectionVisible('home', 'divisions') && (
                   <Button
                     variant="ghostLight"
                     className="backdrop-blur-sm"
@@ -82,6 +84,7 @@ export default function Hero({ onOpenSchedule }) {
                     <FiPlay className="w-3.5 h-3.5" />
                     {t('hero.cta2')}
                   </Button>
+                  )}
                 </motion.div>
               </div>
             </div>

@@ -16,6 +16,7 @@ import HomePage from './pages/HomePage';
 import SEO from './components/SEO';
 import { scrollBehavior } from './utils/motion';
 import { trackEvent } from './lib/analytics';
+import { isSectionVisible } from './lib/sections';
 
 const ChatWidget = lazy(() => import('./components/ChatWidget'));
 const InstallPrompt = lazy(() => import('./components/InstallPrompt'));
@@ -107,7 +108,7 @@ function AppContent() {
 
       <ScheduleCallModal isOpen={scheduleModalOpen} onClose={() => setScheduleModalOpen(false)} />
       <Suspense fallback={null}>
-        <ChatWidget onChatStateChange={setIsChatOpen} />
+        {isSectionVisible('chat', 'widget') && <ChatWidget onChatStateChange={setIsChatOpen} />}
         <WhatsAppButton isChatOpen={isChatOpen} />
         <InstallPrompt />
       </Suspense>

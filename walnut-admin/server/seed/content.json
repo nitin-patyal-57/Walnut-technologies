@@ -1020,6 +1020,70 @@
     "greeting": "Hi there! Welcome to Walnut Technologies. I'm your virtual assistant. How can I help you today?",
     "leadCapture": "By the way, would you like our team to reach out to you? I just need your name and email."
   },
+  "sectionVisibility": {
+    "home": {
+      "hero": "Visible",
+      "stats": "Visible",
+      "process": "Visible",
+      "divisions": "Visible",
+      "journey": "Visible",
+      "clients": "Visible",
+      "cta": "Visible"
+    },
+    "career": {
+      "hero": "Visible",
+      "why": "Visible",
+      "culture": "Visible",
+      "teams": "Visible",
+      "hiring": "Visible",
+      "openings": "Visible",
+      "cta": "Visible"
+    },
+    "about": {
+      "hero": "Visible",
+      "stats": "Visible",
+      "story": "Visible",
+      "team": "Visible",
+      "values": "Visible",
+      "cta": "Visible"
+    },
+    "process": {
+      "steps": "Visible",
+      "industry4": "Visible",
+      "impact": "Visible",
+      "cta": "Visible"
+    },
+    "expertise": {
+      "hero": "Visible",
+      "grid": "Visible",
+      "cta": "Visible"
+    },
+    "solutions": {
+      "hero": "Visible",
+      "features": "Visible",
+      "stats": "Visible",
+      "divisions": "Visible",
+      "cta": "Visible"
+    },
+    "resources": {
+      "hero": "Visible",
+      "list": "Visible",
+      "cta": "Visible"
+    },
+    "news": {
+      "hero": "Visible",
+      "list": "Visible",
+      "cta": "Visible"
+    },
+    "contact": {
+      "hero": "Visible",
+      "info": "Visible",
+      "form": "Visible"
+    },
+    "chat": {
+      "widget": "Visible"
+    }
+  },
   "pages": [],
   "clientLogos": [
     {

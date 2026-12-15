@@ -13,6 +13,7 @@ import {
 import Picture from '../components/Picture';
 import CtaSection from '../components/CtaSection';
 import { careers } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 
 function AnimatedSection({ children, className = '', delay = 0 }) {
   const ref = useRef(null);
@@ -107,6 +108,8 @@ export default function CareerPage() {
     return matchesDept && matchesLocation && matchesExperience && matchesSearch;
   });
 
+  const show = (name) => isSectionVisible('career', name);
+
   return (
     <div className="bg-white">
       <SEO
@@ -118,7 +121,7 @@ export default function CareerPage() {
       
       {/* JobPosting Structured Data */}
       <Helmet>
-        {jobOpenings.map((job) => (
+        {show('openings') && jobOpenings.map((job) => (
           <script key={job.key} type="application/ld+json">
             {JSON.stringify({
               "@context": "https://schema.org",
@@ -161,6 +164,7 @@ export default function CareerPage() {
       </Helmet>
 
       {/* Hero Section */}
+      {show('hero') && (
       <section className="relative overflow-hidden bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-10 md:pt-20 md:pb-14 lg:pt-24">
           <div className="grid lg:grid-cols-2 gap-10 items-center">
@@ -227,8 +231,10 @@ export default function CareerPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Why Walnut + Benefits */}
+      {show('why') && (
       <section className="py-10 md:py-14">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection>
@@ -257,8 +263,10 @@ export default function CareerPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Life at Walnut - Full width image */}
+      {show('culture') && (
       <section id="culture" className="py-10 md:py-14 bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-5 gap-8 items-center">
@@ -290,11 +298,15 @@ export default function CareerPage() {
           </div>
         </div>
       </section>
+      )}
 
       {/* Teams + Hiring Process */}
+      {(show('teams') || show('hiring')) && (
       <section className="py-10 md:py-14">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           {/* Teams */}
+          {show('teams') && (
+          <>
           <AnimatedSection>
             <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{t('careerExtended.teamsYouCanJoin')}</p>
             <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-6">
@@ -302,7 +314,7 @@ export default function CareerPage() {
             </h2>
           </AnimatedSection>
 
-          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-12">
+          <div className={`grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 ${show('hiring') ? 'mb-12' : ''}`}>
             {teams.map((team, i) => (
               <AnimatedSection key={team.name} delay={i * 0.04}>
                 <div className="group text-center">
@@ -320,8 +332,12 @@ export default function CareerPage() {
               </AnimatedSection>
             ))}
           </div>
+          </>
+          )}
 
           {/* Hiring Process */}
+          {show('hiring') && (
+          <>
           <AnimatedSection>
             <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{t('careerExtended.hiringProcess')}</p>
             <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-6">
@@ -347,10 +363,14 @@ export default function CareerPage() {
               </AnimatedSection>
             ))}
           </div>
+          </>
+          )}
         </div>
       </section>
+      )}
 
       {/* Open Positions */}
+      {show('openings') && (
       <section id="openings" className="py-10 md:py-14 bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection>
@@ -463,13 +483,16 @@ export default function CareerPage() {
           )}
         </div>
       </section>
+      )}
 
+      {show('cta') && (
       <CtaSection
         eyebrow="Join the Team"
         title="Don't See Your Role?"
         description="We're always looking for talented engineers and designers. Tell us about yourself - we'd love to talk."
         showQuote={false}
       />
+      )}
     </div>
   );
 }

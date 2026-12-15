@@ -3,6 +3,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion';
 import { useSearchParams } from 'react-router-dom';
 import { FiArrowRight, FiHeart, FiCreditCard, FiCpu, FiCheckCircle, FiArrowLeft, FiWifi, FiArrowUpRight } from 'react-icons/fi';
 import { products, divisions } from '../data/content';
+import { isSectionVisible } from '../lib/sections';
 import { useLanguage } from '../context/LanguageContext';
 import Picture from '../components/Picture';
 import { scrollBehavior } from '../utils/motion';
@@ -42,6 +43,8 @@ function HeroBanner({ onSelect }) {
   const { t } = useLanguage();
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
+
+  if (!isSectionVisible('solutions', 'hero')) return null;
 
   const divisionsList = [
     { label: 'Medical', color: '#06b6d4', initial: 'M' },
@@ -157,6 +160,8 @@ function CategoryCard({ division, onSelect, index }) {
 function FeaturesSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
+
+  if (!isSectionVisible('solutions', 'features')) return null;
 
   const features = [
     {
@@ -290,6 +295,8 @@ function FeaturesSection() {
 function StatsSection() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
+
+  if (!isSectionVisible('solutions', 'stats')) return null;
 
   const stats = [
     { value: '2016', label: 'Founded' },
@@ -439,9 +446,15 @@ export default function Solutions() {
   const isIoTSelected = selectedDivision?.id === 'iot';
   const isAutomotiveSelected = selectedDivision?.id === 'automotive';
   const isSpecialDivision = isFintechSelected || isMedicalSelected || isNeuroSelected || isIoTSelected || isAutomotiveSelected;
+  const showHero = isSectionVisible('solutions', 'hero');
+  const showDivisions = isSectionVisible('solutions', 'divisions');
+  const showFeatures = isSectionVisible('solutions', 'features');
+  const showCta = isSectionVisible('solutions', 'cta');
+  const showMainSection = selectedDivision || showHero || showDivisions || showFeatures;
 
   return (
     <>
+    {showMainSection && (
     <section id="solutions" className={`relative ${isSpecialDivision ? 'p-0 m-0' : 'bg-white py-16 md:py-24'}`}>
       <div ref={ref} className={`${isSpecialDivision ? 'p-0 m-0 w-full' : 'mx-auto px-4 sm:px-6 lg:px-8'}`}>
 
@@ -457,55 +470,59 @@ export default function Solutions() {
               {/* Hero Banner */}
               <HeroBanner onSelect={setSelectedDivision} />
 
-              {/* Centered Title */}
-              <div id="categories" className="text-center mb-12 mt-12 scroll-mt-20">
-                <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-3">OUR PRODUCTS</p>
-                <h2 className="text-3xl md:text-4xl font-black font-display text-slate-900 mb-3 leading-tight">
-                  End-to-End Solutions for Global Brands
-                </h2>
-                <p className="text-sm text-slate-500 max-w-md mx-auto">
-                  Explore our comprehensive range of electronics and manufacturing solutions across 5 verticals.
-                </p>
-              </div>
+              {showDivisions && (
+                <>
+                  {/* Centered Title */}
+                  <div id="categories" className="text-center mb-12 mt-12 scroll-mt-20">
+                    <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-3">OUR PRODUCTS</p>
+                    <h2 className="text-3xl md:text-4xl font-black font-display text-slate-900 mb-3 leading-tight">
+                      End-to-End Solutions for Global Brands
+                    </h2>
+                    <p className="text-sm text-slate-500 max-w-md mx-auto">
+                      Explore our comprehensive range of electronics and manufacturing solutions across 5 verticals.
+                    </p>
+                  </div>
 
-              {/* Category Cards - Full Images with Details Below */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-12">
-                {divisions.map((division, index) => (
-                  <motion.div
-                    key={division.id}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={isInView ? { opacity: 1, y: 0 } : {}}
-                    transition={{ duration: 0.4, delay: 0.1 + index * 0.08 }}
-                    className="h-full"
-                  >
-                    <div
-                      onClick={() => setSelectedDivision(division)}
-                      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDivision(division); } }}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`View ${division.title} solutions`}
-                      className="group h-full flex flex-col rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-blue-200 hover:shadow-xl transition-all duration-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                    >
-                      {/* Full Image */}
-                      <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100">
-                        <Picture sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 20vw"
-                          src={division.products[0]?.image}
-                          alt={division.title}
-                          loading="lazy"
-                          className="w-full h-full object-cover object-center"
-                        />
-                      </div>
+                  {/* Category Cards - Full Images with Details Below */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-5 mb-12">
+                    {divisions.map((division, index) => (
+                      <motion.div
+                        key={division.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={isInView ? { opacity: 1, y: 0 } : {}}
+                        transition={{ duration: 0.4, delay: 0.1 + index * 0.08 }}
+                        className="h-full"
+                      >
+                        <div
+                          onClick={() => setSelectedDivision(division)}
+                          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedDivision(division); } }}
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`View ${division.title} solutions`}
+                          className="group h-full flex flex-col rounded-2xl overflow-hidden bg-white border border-slate-200 hover:border-blue-200 hover:shadow-xl transition-all duration-500 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                        >
+                          {/* Full Image */}
+                          <div className="relative aspect-square overflow-hidden bg-gradient-to-br from-slate-50 to-slate-100">
+                            <Picture sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 20vw"
+                              src={division.products[0]?.image}
+                              alt={division.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-center"
+                            />
+                          </div>
 
-                      {/* Details Below Image */}
-                      <div className="p-4 border-t border-slate-100 flex-1">
-                        <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">{division.category || 'Division'}</span>
-                        <h4 className="text-sm font-bold text-slate-900 mb-1 leading-tight">{division.title}</h4>
-                        <p className="text-[11px] text-slate-500 leading-snug">{division.subtitle}</p>
-                      </div>
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+                          {/* Details Below Image */}
+                          <div className="p-4 border-t border-slate-100 flex-1">
+                            <span className="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">{division.category || 'Division'}</span>
+                            <h4 className="text-sm font-bold text-slate-900 mb-1 leading-tight">{division.title}</h4>
+                            <p className="text-[11px] text-slate-500 leading-snug">{division.subtitle}</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    ))}
+                  </div>
+                </>
+              )}
 
               {/* Features Section */}
               <FeaturesSection />
@@ -602,11 +619,14 @@ export default function Solutions() {
         </AnimatePresence>
       </div>
     </section>
+    )}
+    {showCta && (
     <CtaSection
       eyebrow="Build With Us"
       title="Found the Right Division?"
       description="Share your requirements and our engineering team will respond with a detailed quote within 24 hours."
     />
+    )}
     </>
   );
 }
