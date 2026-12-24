@@ -85,7 +85,7 @@ function TagsInput({ id, value = [], onChange, max }) {
   );
 }
 
-function ImageInput({ id, value, onChange }) {
+export function ImageInput({ id, value, onChange }) {
   const [picking, setPicking] = useState(false);
   const [broken, setBroken] = useState(false);
   return (

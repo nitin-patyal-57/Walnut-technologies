@@ -627,7 +627,7 @@ export default function News() {
 
             {/* View toggle */}
             <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1 shrink-0">
-              {['grid', 'list', 'timeline'].map((v) => (
+              {[{ v: 'grid', label: 'Grid' }, { v: 'list', label: 'List' }, { v: 'timeline', label: 'Timeline' }].map(({ v, label }) => (
                 <button
                   key={v}
                   onClick={() => setView(v)}
@@ -635,7 +635,7 @@ export default function News() {
                     view === v ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-700'
                   }`}
                 >
-                  {v}
+                  {label}
                 </button>
               ))}
             </div>

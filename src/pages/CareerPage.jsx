@@ -36,9 +36,9 @@ export default function CareerPage() {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: '-50px' });
   const { t } = useLanguage();
-  const [activeDept, setActiveDept] = useState('All Departments');
-  const [activeLocation, setActiveLocation] = useState('All Locations');
-  const [activeExperience, setActiveExperience] = useState('All Experience');
+  const [activeDept, setActiveDept] = useState(() => t('careerExtended.departments.all'));
+  const [activeLocation, setActiveLocation] = useState(() => t('careerExtended.locations.all'));
+  const [activeExperience, setActiveExperience] = useState(() => t('careerExtended.experiences.all'));
   const [searchQuery, setSearchQuery] = useState('');
 
   // Job openings are maintained in the admin panel (Careers > Job Openings).

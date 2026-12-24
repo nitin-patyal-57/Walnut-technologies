@@ -12,6 +12,8 @@
     "Safari >= 14"
   ],
   "scripts": {
+    "predev": "node scripts/page-text/build-catalog.mjs",
+    "page-text": "node scripts/page-text/build-catalog.mjs",
     "dev": "concurrently -k -n site,api,admin -c green,blue,magenta \"npm:dev:site\" \"npm:dev:admin-api\" \"npm:dev:admin-ui\"",
     "dev:site": "vite",
     "dev:admin-api": "npm --prefix walnut-admin/server run dev",
@@ -33,6 +35,7 @@
     "react-router-dom": "^7.18.1"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.21",
     "@vitejs/plugin-react": "^4.3.0",
     "autoprefixer": "^10.4.19",
     "concurrently": "^9.1.2",

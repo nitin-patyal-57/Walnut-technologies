@@ -178,6 +178,7 @@ function FeaturesSection() {
     },
     {
       title: 'MedStim Neuro Devices',
+      zoom: true,
       desc: 'Advanced neurostimulation therapy for accelerated recovery.',
       image: '/images/products/medstim-neuro-devices.webp',
       icon: FiCpu,
@@ -271,7 +272,7 @@ function FeaturesSection() {
                   <Picture sizes="(max-width: 767px) 50vw, 25vw" loading="lazy" decoding="async"
                     src={feature.image}
                     alt={feature.title}
-                    className={`absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-60 transition-all duration-700 ${feature.title === 'MedStim Neuro Devices' ? 'scale-110' : ''}`}
+                    className={`absolute inset-0 w-full h-full object-cover opacity-50 group-hover:opacity-60 transition-all duration-700 ${feature.zoom ? 'scale-110' : ''}`}
                   />
                 )}
                 <div className="relative z-10 h-full flex flex-col justify-between p-4">

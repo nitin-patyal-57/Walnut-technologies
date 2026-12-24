@@ -3,7 +3,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useBlocker, useParams } from 'react-router-dom';
 import { FiArrowLeft, FiChevronRight, FiRotateCcw, FiSave } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
+import ContentSearch from '../components/ContentSearch';
 import { FieldGroup, ListEditor } from '../components/fields';
+import PageTextEditor from '../components/PageTextEditor';
 import { Alert, Badge, Button, ConfirmModal, PageHeader, PageLoader, useToast } from '../components/ui';
 import { api } from '../lib/api';
 import { timeAgo } from '../lib/format';
@@ -31,6 +33,7 @@ export function ContentIndex() {
         description="Edit text, lists and images used on walnut-technologies.vercel.app. Changes are saved as drafts until you publish."
         actions={changed > 0 && <Link to="/publish" className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">Publish {changed} change{changed > 1 ? 's' : ''}</Link>}
       />
+      <ContentSearch>
       <div className="space-y-8">
         {groups.map(([group, items]) => (
           <section key={group}>
@@ -45,8 +48,10 @@ export function ContentIndex() {
                     </div>
                     <p className="mt-1 flex-1 text-xs text-muted">{c.description}</p>
                     <p className="mt-3 text-[11px] text-muted">
-                      {c.count !== null && `${c.count} item${c.count === 1 ? '' : 's'} · `}
-                      {c.changed ? `edited ${timeAgo(c.draftUpdatedAt)}` : `published ${timeAgo(c.publishedAt)}`}
+                      {c.kind === 'pageText'
+                        ? (c.count ? `${c.count} change${c.count === 1 ? '' : 's'} from the original · ` : 'Original wording')
+                        : c.count !== null && `${c.count} item${c.count === 1 ? '' : 's'} · `}
+                      {c.kind === 'pageText' && !c.count && !c.changed ? '' : c.changed ? `edited ${timeAgo(c.draftUpdatedAt)}` : `published ${timeAgo(c.publishedAt)}`}
                     </p>
                   </Link>
                 </li>
@@ -55,6 +60,7 @@ export function ContentIndex() {
           </section>
         ))}
       </div>
+      </ContentSearch>
     </>
   );
 }
@@ -199,7 +205,9 @@ export function ContentEdit() {
       )}
 
       <div className="card p-4 sm:p-6">
-        {def.kind === 'list' ? (
+        {def.kind === 'pageText' ? (
+          <PageTextEditor key={key} definition={def} value={value} onChange={setValue} readOnly={readOnly} />
+        ) : def.kind === 'list' ? (
           <ListEditor field={def} value={value} onChange={setValue} idPrefix={key} readOnly={readOnly} />
         ) : (
           <FieldGroup fields={def.fields} value={value} onChange={setValue} idPrefix={key} readOnly={readOnly} />

@@ -2,8 +2,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
 import { defaultContentValue, loadAllContent, publishedSnapshot, same, triggerDeploy } from '../lib/content.js';
-import { badRequest, conflict, notFound, parse } from '../lib/http.js';
+import { badRequest, conflict, forbidden, notFound, parse } from '../lib/http.js';
 import { COLLECTIONS, getCollection, validateCollection } from '../content/schemas.js';
+import { can } from '../lib/permissions.js';
 import { requirePermission } from '../middleware/auth.js';
 import { Content, ContentVersion } from '../models/Content.js';
 
@@ -15,7 +16,42 @@ function definitionOr404(key) {
   return def;
 }
 
-const countOf = (def, value) => (def.kind === 'list' ? (value || []).length : null);
+const countOf = (def, value) => {
+  if (def.kind === 'list') return (value || []).length;
+  if (def.kind === 'pageText') return Object.keys(value || {}).length;
+  return null;
+};
+
+const visibleTo = (role) => COLLECTIONS.filter((def) => can(role, 'content:read') || can(role, `content:read:${def.key}`));
+
+// "Where do I change this?" - finds the wording an editor sees on the website,
+// in every section they may open.
+router.get('/search', async (req, res) => {
+  const visible = visibleTo(req.user.role);
+  if (!visible.length) throw forbidden();
+  const q = String(req.query.q || '').trim().toLowerCase().slice(0, 200);
+  if (q.length < 2) return res.json({ results: [], total: 0 });
+  const docs = await loadAllContent();
+  const results = [];
+  const hit = (def, section, text) => {
+    if (typeof text === 'string' && text.toLowerCase().includes(q)) {
+      results.push({ key: def.key, group: def.group, label: def.label, kind: def.kind, section, text: text.slice(0, 200) });
+    }
+  };
+  for (const def of visible) {
+    const draft = docs.get(def.key)?.draft ?? defaultContentValue(def);
+    if (def.kind === 'pageText') {
+      for (const s of def.sections) for (const e of s.entries) hit(def, s.title, draft[e.id] ?? e.text);
+    } else {
+      (function walk(value, section) {
+        if (Array.isArray(value)) value.forEach((v) => walk(v, (typeof v?.title === 'string' && v.title) || section));
+        else if (value && typeof value === 'object') Object.values(value).forEach((v) => walk(v, section));
+        else hit(def, section, value);
+      })(draft, '');
+    }
+  }
+  return res.json({ results: results.slice(0, 60), total: results.length });
+});
 
 router.get('/schemas', requirePermission('content:read'), (req, res) => {
   res.json({ collections: COLLECTIONS });
@@ -33,7 +69,7 @@ router.get('/', requirePermission('content:read'), async (req, res) => {
         kind: def.kind,
         description: def.description,
         count: countOf(def, doc?.draft),
-        changed: doc ? !same(doc.draft, doc.published) : false,
+        changed: doc ? !same(doc.draft, doc.published ?? defaultContentValue(def)) : false,
         draftUpdatedAt: doc?.draftUpdatedAt,
         publishedAt: doc?.publishedAt,
       };
@@ -81,8 +117,9 @@ router.post('/versions/:id/restore', requirePermission('content:publish'), async
   const changedKeys = [];
   const now = new Date();
   for (const def of COLLECTIONS) {
-    if (!(def.key in source.snapshot)) continue;
-    const value = source.snapshot[def.key];
+    // Versions from before page text was editable showed the original wording.
+    if (!(def.key in source.snapshot) && !(def.kind === 'pageText' && docs.has(def.key))) continue;
+    const value = source.snapshot[def.key] ?? defaultContentValue(def);
     const doc = docs.get(def.key) || new Content({ key: def.key });
     if (!same(doc.published, value) || !same(doc.draft, value)) changedKeys.push(def.key);
     doc.published = value;

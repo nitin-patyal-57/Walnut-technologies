@@ -23,6 +23,7 @@ the next publish overwrites it. Form submissions also land in the admin's Leads 
 | Divisions (Medical, IoT, Fintech...), their products/images | Admin → Divisions |
 | Product cards on Solutions page | Admin → Products |
 | Process steps, expertise areas, resources, news items | Admin → Production Process / Expertise / Resources / News |
+| Any other heading, paragraph, button, form label, picture or link | Admin → Website Content → type the words in the search box (or open *Page Text & Images*) |
 | Homepage sections (hero, stats, showcase copy) | `src/pages/HomePage.jsx`, `src/components/Hero.jsx`, `ProductShowcase.jsx` |
 | Medical / IoT / Automotive / Neuro division pages | `src/components/MedicalShowcase.jsx`, `IoTShowcase.jsx`, `AutomotiveShowcase.jsx`, `NeuroShowcase.jsx` (each has a `products` array) |
 | Menu, footer links, WhatsApp button | `src/components/Navbar.jsx`, `Footer.jsx` |

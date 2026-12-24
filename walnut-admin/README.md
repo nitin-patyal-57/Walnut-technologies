@@ -159,7 +159,14 @@ client/
 2. Use it in the website component (it arrives through `src/data/content.js`).
 3. For a brand-new section, also add its key to `REQUIRED` in the website's `scripts/fetch-content.mjs` and an export in `src/data/content.js`.
 
-### Not yet managed by the admin (phase 2)
-Some website copy is still hard-coded inside page components rather than `content.js`: job openings (`CareerPage.jsx`, translated via `translations.js`), homepage milestones and stats, the four division showcase pages, and the legal pages. Making them editable means moving that data into `content.json` and adding a schema here. Job openings are the obvious next step for HR.
+### Page Text & Images
+Everything written directly in a website component (headings, paragraphs, button labels, form text, pictures, links, legal pages) is editable under **Page Text & Images**, with no schema work:
+
+- `scripts/page-text/` in the website repo scans the source and writes `server/src/content/pageText.catalog.js`. Run `npm run page-text` in the website folder after changing website copy, and commit the result (`npm run dev` does this automatically).
+- The admin stores only what was edited (`text_<page>`: `{ entryId: newValue }`). The website build swaps those values in while compiling (`scripts/page-text/vite-plugin.mjs`).
+- An entry is identified by its original wording. If a developer rewords it in the code, an existing admin edit for it stops applying and the build prints a warning.
+- New components land under "Other" until they are filed in `scripts/page-text/config.mjs`.
+
+Not editable: layout, colours, icons, adding or removing cards in hard-coded lists, and the News / Resources category names (the filters depend on them).
 
 The admin doesn't send its own new-lead alert emails. The website's `/api/contact` keeps emailing `CONTACT_TO_EMAIL` as before.

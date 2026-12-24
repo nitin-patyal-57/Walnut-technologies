@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import PAGE_TEXT from './pageText.catalog.js';
 
 // ─── Content model ────────────────────────────────────────────────────
 // Every editable part of the website is described here once. The admin UI
@@ -543,6 +544,21 @@ export const COLLECTIONS = [
   },
 ];
 
+// ── Page Text & Images ──
+// Every other text, picture and link on the site, found automatically in the
+// website's source (see pageText.catalog.js). The stored value holds only what
+// was edited: { entryId: newValue }. Anything absent shows the original.
+for (const page of PAGE_TEXT) {
+  COLLECTIONS.push({
+    key: `text_${page.key}`,
+    label: page.label,
+    group: 'Page Text & Images',
+    kind: 'pageText',
+    description: page.description,
+    sections: page.sections,
+  });
+}
+
 export const COLLECTION_KEYS = COLLECTIONS.map((c) => c.key);
 export const getCollection = (key) => COLLECTIONS.find((c) => c.key === key);
 
@@ -595,7 +611,44 @@ const RESERVED_SLUGS = new Set([
   'contact', 'career', 'apply', 'privacy', 'terms',
 ]);
 
+const TEXT_MAX = 5000;
+const PAGE_IMAGE = /^(\/(?!\/)[^\s?"'<>\\][^?"'<>\\]*(\?[\w=.&-]*)?|https:\/\/[^\s"'<>]+|http:\/\/localhost(:\d+)?\/[^\s"'<>]*)$/;
+const PAGE_LINK = /^(https?:\/\/[^\s"'<>]+|mailto:[^\s"'<>]+|tel:[+\d\s()-]+|\/(?!\/)[^"'<>\\]*)$/;
+
+function pageTextError(entry, value) {
+  if (typeof value !== 'string') return 'Must be text';
+  if (entry.kind === 'image') return PAGE_IMAGE.test(value) ? null : 'Must be a site path like /images/x.webp or an https URL';
+  if (entry.kind === 'link') return PAGE_LINK.test(value) ? null : 'Must be a site path like /contact, an https:// address, mailto: or tel:';
+  if (value.length > TEXT_MAX) return `Must be at most ${TEXT_MAX} characters`;
+  // {1}, {2}… are filled in by the website; a made-up number would show as is.
+  const known = new Set(entry.text.match(/\{\d+\}/g) || []);
+  if (known.size) {
+    const unknown = (value.match(/\{\d+\}/g) || []).find((t) => !known.has(t));
+    if (unknown) return `${unknown} is not available here. Use only ${[...known].join(', ')}`;
+  }
+  return null;
+}
+
+// Keeps catalog order (drafts are compared as JSON) and drops entries that
+// equal the original or no longer exist on the website.
+function validatePageText(def, value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return { error: `${def.label}: invalid data` };
+  const data = {};
+  for (const section of def.sections) {
+    for (const entry of section.entries) {
+      if (!Object.hasOwn(value, entry.id)) continue;
+      const v = typeof value[entry.id] === 'string' ? value[entry.id].trim() : value[entry.id];
+      if (v === entry.text.trim()) continue;
+      const error = pageTextError(entry, v);
+      if (error) return { error: `${section.title} › "${entry.text.slice(0, 40)}": ${error}` };
+      data[entry.id] = v;
+    }
+  }
+  return { data };
+}
+
 export function validateCollection(def, value) {
+  if (def.kind === 'pageText') return validatePageText(def, value);
   const schema = def.kind === 'list'
     ? z.array(objectSchema(def.fields)).max(500)
     : objectSchema(def.fields);

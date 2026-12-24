@@ -10,7 +10,8 @@ export function LanguageProvider({ children }) {
     for (const key of keys) {
       value = value?.[key];
     }
-    return value || path;
+    // ?? not ||: a text blanked in the admin must stay blank, not show its key.
+    return value ?? path;
   };
 
   return (

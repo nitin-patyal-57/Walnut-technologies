@@ -9,6 +9,12 @@ import { fmtDateTime, timeAgo } from '../lib/format';
 
 // Human summary of what differs between published and draft.
 function summarize(def, draft, published) {
+  if (def.kind === 'pageText') {
+    const short = (s) => (s.length > 60 ? `${s.slice(0, 60)}…` : s || '(blank)');
+    return def.sections.flatMap((s) => s.entries
+      .filter((e) => (draft?.[e.id] ?? e.text) !== (published?.[e.id] ?? e.text))
+      .map((e) => `${s.title}: “${short(published?.[e.id] ?? e.text)}” → “${short(draft?.[e.id] ?? e.text)}”`));
+  }
   if (def.kind === 'list') {
     const labelKey = def.itemLabel || def.fields[0].name;
     const keyOf = (x) => x?.id ?? x?.[labelKey];

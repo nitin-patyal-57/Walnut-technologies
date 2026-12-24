@@ -16,11 +16,13 @@ import { isSectionVisible } from '../lib/sections';
 import { scrollBehavior } from '../utils/motion';
 import imgV from '../utils/imgVersion';
 
-// Keep these requested image swaps visible even while the published CMS snapshot is stale.
-const JOURNEY_IMAGE_OVERRIDES = {
-  2016: '/images/journey/2016%20journey.webp',
-  2020: '/images/journey/journey%20mass%20production.webp',
+// The published CMS snapshot may still hold these retired photos; show their
+// replacements. Any other image chosen in the admin is used as is.
+const RETIRED_JOURNEY_IMAGES = {
+  'journey-2016': '/images/journey/2016%20journey.webp',
+  'mass-manufacturing-journey': '/images/journey/journey%20mass%20production.webp',
 };
+const journeyImage = (src) => RETIRED_JOURNEY_IMAGES[/^\/images\/journey\/([\w-]+)\.\w+$/.exec(src || '')?.[1]] ?? src;
 
 function JourneySection() {
   const ref = useRef(null);
@@ -51,7 +53,7 @@ function JourneySection() {
   ];
   const milestones = journey.map((m, i) => ({
     ...m,
-    image: JOURNEY_IMAGE_OVERRIDES[m.year] ?? m.image,
+    image: journeyImage(m.image),
     desc: m.description,
     icon: MILESTONE_ICONS[i % MILESTONE_ICONS.length],
   }));

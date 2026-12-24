@@ -2,6 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
+import pageText from './scripts/page-text/vite-plugin.mjs'
 
 // Report #3: sitemap.xml ships with a fixed lastmod (2026-10-17) for every
 // URL. Stamp it with the build date after the bundle is written, so crawlers
@@ -85,7 +86,7 @@ function localApi() {
 }
 
 export default defineConfig({
-  plugins: [react(), localApi(), stampSitemapLastmod()],
+  plugins: [pageText(), react(), localApi(), stampSitemapLastmod()],
   server: {
     host: true,
     port: 3001,

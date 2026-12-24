@@ -184,6 +184,34 @@ check('public content reflects Hidden section', r.data.content.sectionVisibility
 r = await call(a, 'POST', `/api/content/versions/${initial._id}/restore`);
 check('sectionVisibility restored to Visible', r.status === 200, r);
 
+// Page Text & Images: every hard-coded string/image/link, stored as edits only
+r = await call(a, 'GET', '/api/content/text_home');
+const homeEntries = r.data.definition.sections.flatMap((s) => s.entries);
+const heading = homeEntries.find((e) => e.text === 'How We Work');
+const picture = homeEntries.find((e) => e.kind === 'image');
+const link = homeEntries.find((e) => e.kind === 'link');
+const withToken = homeEntries.find((e) => /\{1\}/.test(e.text));
+check('page text lists home text, images and links', r.status === 200 && heading && picture && link && withToken && Object.keys(r.data.draft).length === 0, r.status);
+const allIds = COLLECTIONS.filter((c) => c.kind === 'pageText').flatMap((c) => c.sections.flatMap((s) => s.entries.map((e) => e.id)));
+check('page text ids are unique', new Set(allIds).size === allIds.length, allIds.length);
+const saveText = async (data) => call(a, 'PUT', '/api/content/text_home', { data, baseUpdatedAt: (await call(a, 'GET', '/api/content/text_home')).data.draftUpdatedAt ?? null });
+r = await saveText({ [picture.id]: 'javascript:alert(1)' });
+check('bad image path rejected', r.status === 400, r);
+r = await saveText({ [link.id]: 'javascript:alert(1)' });
+check('bad link rejected', r.status === 400, r);
+r = await saveText({ [withToken.id]: 'Broken {9}' });
+check('unknown placeholder rejected', r.status === 400 && /\{9\}/.test(r.data.error), r);
+r = await saveText({ [heading.id]: 'How We Build', [picture.id]: picture.text, deadbeef: 'x' });
+check('only real edits are stored', r.status === 200 && JSON.stringify(r.data.draft) === JSON.stringify({ [heading.id]: 'How We Build' }), r);
+r = await call(a, 'GET', '/api/content/search?q=how we build');
+check('search finds the draft wording', r.data.results?.some((x) => x.key === 'text_home'), r.data);
+r = await call(a, 'POST', '/api/content/publish', { note: 'page text' });
+r = await call(a, 'GET', '/api/public/content');
+check('page text edit is published', r.data.content.text_home?.[heading.id] === 'How We Build', r.data.content.text_home);
+r = await call(a, 'POST', `/api/content/versions/${initial._id}/restore`);
+r = await call(a, 'GET', '/api/public/content');
+check('rollback to a version without page text restores the original', Object.keys(r.data.content.text_home).length === 0, r.data.content.text_home);
+
 // Lead ingest
 let res = await fetch(BASE + '/api/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-ingest-key': 'wrong' }, body: JSON.stringify({ type: 'contact', name: 'X', email: 'x@y.com' }) });
 check('ingest rejects bad key', res.status === 403, res.status);
@@ -221,6 +249,8 @@ r = await call(s, 'GET', '/api/leads?type=application');
 check('sales cannot list applications', r.status === 403, r);
 r = await call(s, 'PUT', '/api/content/brand', { data: brand });
 check('sales cannot edit content', r.status === 403, r);
+r = await call(s, 'GET', '/api/content/search?q=walnut');
+check('sales cannot search content', r.status === 403, r);
 r = await call(s, 'GET', '/api/users');
 check('sales cannot manage users', r.status === 403, r);
 
