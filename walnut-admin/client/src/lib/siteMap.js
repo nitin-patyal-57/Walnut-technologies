@@ -77,7 +77,7 @@ export const SITE_MAP = [
     steps: [
       { title: 'Banner, benefits and hiring steps', hint: 'Intro, why Walnut, life at Walnut and hiring process', key: 'careerPage' },
       { title: 'Team cards, numbers and job filters', hint: 'The remaining text and pictures on the page', key: 'text_career' },
-      { title: 'Job openings', hint: 'Add, edit or close a job', key: 'careers' },
+      { title: 'Job openings', hint: 'Choose which jobs show on the website; add or edit jobs', key: 'careers' },
       { title: 'Job application form', hint: 'Questions and messages in the form', key: 'text_apply' },
     ],
   },

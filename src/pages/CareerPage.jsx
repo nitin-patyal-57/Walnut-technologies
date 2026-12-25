@@ -130,7 +130,9 @@ export default function CareerPage() {
   // Admin > Content > Section Visibility flips any of these blocks to Hidden;
   // the section then drops out of the page (and out of the JobPosting
   // structured data) on the next publish.
-  const show = (name) => isSectionVisible('career', name);
+  // With no job switched on, the openings block goes too rather than showing
+  // an empty list.
+  const show = (name) => isSectionVisible('career', name) && (name !== 'openings' || jobOpenings.length > 0);
 
   return (
     <div className="bg-white">
@@ -414,7 +416,8 @@ export default function CareerPage() {
             </h2>
           </AnimatedSection>
 
-          {/* Filters */}
+          {/* Filters - pointless for a single job */}
+          {jobOpenings.length > 1 && (
           <AnimatedSection delay={0.1}>
             <div className="flex flex-wrap gap-3 mb-6">
               <select
@@ -463,6 +466,7 @@ export default function CareerPage() {
               </div>
             </div>
           </AnimatedSection>
+          )}
 
           {/* Job Cards */}
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">

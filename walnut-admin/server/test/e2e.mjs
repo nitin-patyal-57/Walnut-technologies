@@ -181,8 +181,19 @@ r = await call(a, 'POST', '/api/content/publish', { note: 'Hide job openings' })
 check('sectionVisibility publishes', r.status === 200, r);
 r = await call(a, 'GET', '/api/public/content');
 check('public content reflects Hidden section', r.data.content.sectionVisibility?.career?.openings === 'Hidden', r.data?.content?.sectionVisibility);
+r = await call(a, 'GET', '/api/content/careers');
+check('job editor is told its section is hidden', r.data.sectionHidden === true, r.data.sectionHidden);
+check('job editor gets the show/hide switch', r.data.definition.toggle?.field === 'status', r.data.definition);
+// Show a single role: the others stay stored, switched off.
+r = await call(a, 'PUT', '/api/content/careers', {
+  data: r.data.draft.map((job, i) => ({ ...job, status: i === 1 ? 'Open' : 'Closed' })),
+  baseUpdatedAt: r.data.draftUpdatedAt ?? null,
+});
+check('one job can be shown on its own', r.status === 200 && r.data.draft.length > 1 && r.data.draft.filter((j) => j.status === 'Open').length === 1, r);
 r = await call(a, 'POST', `/api/content/versions/${initial._id}/restore`);
 check('sectionVisibility restored to Visible', r.status === 200, r);
+r = await call(a, 'GET', '/api/content/careers');
+check('job editor warning clears once visible', r.data.sectionHidden === false, r.data.sectionHidden);
 
 // Page Text & Images: every hard-coded string/image/link, stored as edits only
 r = await call(a, 'GET', '/api/content/text_home');

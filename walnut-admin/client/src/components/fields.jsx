@@ -206,6 +206,28 @@ export function FieldGroup({ fields, value, onChange, idPrefix, readOnly }) {
   );
 }
 
+// ─── Show/hide switch for list rows (field.toggle in the schema) ──────
+function Switch({ checked, onChange, disabled, label }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!checked)}
+      className={cx('relative h-6 w-11 shrink-0 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60', checked ? 'bg-ok' : 'bg-muted/40')}
+    >
+      <span className={cx('absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform', checked && 'translate-x-5')} />
+    </button>
+  );
+}
+
+// Same rules as the website: a missing value counts as on, and an item past
+// its closing date stays hidden whatever its switch says.
+const isOn = (toggle, item) => (item?.[toggle.field] || toggle.on) === toggle.on;
+const isExpired = (toggle, item) => Boolean(toggle.expires && item?.[toggle.expires] && item[toggle.expires] < new Date().toISOString().slice(0, 10));
+
 // ─── Repeatable list (top-level collections and nested lists) ─────────
 export function ListEditor({ field, value, onChange, idPrefix, readOnly, nested }) {
   const [openIndex, setOpenIndex] = useState(nested ? null : null);
@@ -236,24 +258,52 @@ export function ListEditor({ field, value, onChange, idPrefix, readOnly, nested 
     setOpenIndex(value.length);
   };
 
+  const { toggle } = field;
+  const setOn = (test) => onChange(value.map((x, j) => ({ ...x, [toggle.field]: test(j) ? toggle.on : toggle.off })));
+  const live = toggle ? value.filter((x) => isOn(toggle, x) && !isExpired(toggle, x)).length : 0;
+
   const iconBtn = 'rounded-md p-1.5 text-muted hover:bg-subtle hover:text-ink disabled:opacity-30 disabled:hover:bg-transparent';
 
   return (
     <div>
       {nested && <p className="label">{field.label} <span className="font-normal normal-case tracking-normal">({value.length})</span></p>}
+      {toggle && value.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <p className="min-w-0 flex-1 text-sm" aria-live="polite">
+            <strong>{live} of {value.length}</strong> {toggle.noun}{value.length === 1 ? '' : 's'} will show on the website
+          </p>
+          {!readOnly && (
+            <>
+              <Button variant="secondary" size="sm" onClick={() => setOn(() => true)}>Show all</Button>
+              <Button variant="secondary" size="sm" onClick={() => setOn(() => false)}>Hide all</Button>
+            </>
+          )}
+        </div>
+      )}
       <ul className={cx('divide-y divide-line overflow-hidden rounded-lg border border-line', !value.length && 'hidden')}>
         {value.map((item, i) => {
           const open = openIndex === i;
           const title = item?.[labelKey] || <span className="italic text-muted">Untitled</span>;
           const thumb = field.fields.find((f) => f.type === 'image');
+          const on = toggle && isOn(toggle, item);
+          const expired = toggle && isExpired(toggle, item);
           return (
             <li key={i} className={open ? 'bg-subtle/40' : ''}>
               <div className="flex items-center gap-2 px-2 py-1.5">
                 <button type="button" onClick={() => setOpenIndex(open ? null : i)} className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-1 py-1 text-left hover:text-accent" aria-expanded={open}>
                   {open ? <FiChevronDown className="h-4 w-4 shrink-0" /> : <FiChevronRight className="h-4 w-4 shrink-0" />}
                   {thumb && item?.[thumb.name] && <img src={previewSrc(item[thumb.name])} alt="" className="h-7 w-7 shrink-0 rounded border border-line bg-white object-contain" />}
-                  <span className="truncate font-medium">{title}</span>
+                  <span className={cx('truncate font-medium', toggle && (!on || expired) && 'text-muted')}>{title}</span>
                 </button>
+                {toggle && (
+                  <div className="flex shrink-0 items-center gap-2">
+                    {!readOnly && !(on && live === 1) && (
+                      <button type="button" onClick={() => setOn((j) => j === i)} aria-label={`Show only ${item?.[labelKey] || 'this one'}`} className="hidden rounded-md px-1.5 py-1 text-xs font-medium text-accent hover:underline sm:block">Only this</button>
+                    )}
+                    <span className={cx('hidden w-20 text-right text-xs sm:block', on && expired ? 'text-warn' : 'text-muted')}>{!on ? 'Hidden' : expired ? 'Date passed' : 'Showing'}</span>
+                    <Switch checked={on} disabled={readOnly} onChange={(v) => onChange(value.map((x, j) => (j === i ? { ...x, [toggle.field]: v ? toggle.on : toggle.off } : x)))} label={`Show ${item?.[labelKey] || `item ${i + 1}`} on the website`} />
+                  </div>
+                )}
                 {!readOnly && (
                   <div className="flex shrink-0 items-center">
                     <button type="button" className={iconBtn} disabled={i === 0} onClick={() => move(i, -1)} aria-label="Move up"><FiArrowUp className="h-4 w-4" /></button>

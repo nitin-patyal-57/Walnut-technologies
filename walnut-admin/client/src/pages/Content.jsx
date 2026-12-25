@@ -242,6 +242,15 @@ export function ContentEdit() {
 
       {readOnly && <Alert tone="info" className="mb-4">You have view-only access.</Alert>}
 
+      {data.sectionHidden && (
+        <Alert tone="warn" className="mb-4">
+          The whole “{def.shownIn.label}” section is hidden on the website, so nothing in this list is visible to visitors.{' '}
+          {can('content:edit')
+            ? <>Set it to Visible in <Link to="/content/sectionVisibility" className="font-semibold underline">Show or hide sections</Link>.</>
+            : 'Ask an admin to set it to Visible under Show or hide sections.'}
+        </Alert>
+      )}
+
       {conflict && (
         <Alert tone="warn" className="mb-4">
           <p>

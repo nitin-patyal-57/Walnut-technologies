@@ -302,7 +302,11 @@ export const COLLECTIONS = [
     group: 'Careers',
     kind: 'list',
     itemLabel: 'title',
-    description: 'Openings listed on the Career page. Only jobs set to "Open" are shown, and a job hides itself automatically once its closing date passes.',
+    description: 'Openings listed on the Career page. Use the switch on each job to show or hide it. A job also hides itself once its closing date passes.',
+    // Puts an on/off switch on every row of the list editor.
+    toggle: { field: 'status', on: 'Open', off: 'Closed', expires: 'closesOn', noun: 'job' },
+    // The Section Visibility entry that can hide this whole list.
+    shownIn: { page: 'career', section: 'openings', label: 'Job openings' },
     fields: [
       { name: 'title', label: 'Job title', type: 'text', required: true, max: 80 },
       { name: 'department', label: 'Department', type: 'text', required: true, max: 40, help: 'Becomes a filter on the Career page' },
@@ -318,8 +322,8 @@ export const COLLECTIONS = [
       { name: 'tags', label: 'Skill tags', type: 'tags', max: 30, help: 'e.g. React, STM32, C' },
       {
         name: 'status', label: 'Hiring status', type: 'select', required: true,
-        options: ['Open', 'Closed'],
-        help: '"Closed" hides the job from the site without deleting it',
+        options: ['Open', 'Closed'], defaultValue: 'Open',
+        help: 'Same as the switch on the list. "Closed" hides the job from the site without deleting it',
       },
       { name: 'closesOn', label: 'Closing date', type: 'text', max: 10, help: 'YYYY-MM-DD - the job stops showing after this day. Leave blank for open-ended' },
     ],

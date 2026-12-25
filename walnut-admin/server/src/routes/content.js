@@ -178,7 +178,16 @@ router.get('/:key', requireSection('read'), async (req, res) => {
   const fallback = defaultContentValue(def);
   const published = doc?.published ?? fallback;
   const draft = doc?.draft ?? fallback;
+  // Tell the editor when Section Visibility hides this whole list, otherwise
+  // switching single items on would seem to do nothing. `draft` is what the
+  // next publish makes live.
+  let sectionHidden = false;
+  if (def.shownIn) {
+    const visibility = await Content.findOne({ key: 'sectionVisibility' });
+    sectionHidden = visibility?.draft?.[def.shownIn.page]?.[def.shownIn.section] === 'Hidden';
+  }
   res.json({
+    sectionHidden,
     definition: def,
     draft,
     published,
