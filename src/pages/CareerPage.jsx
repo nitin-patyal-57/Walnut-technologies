@@ -12,7 +12,7 @@ import {
 } from 'react-icons/fi';
 import Picture from '../components/Picture';
 import CtaSection from '../components/CtaSection';
-import { careers } from '../data/content';
+import { careerPage, careers } from '../data/content';
 import { isSectionVisible } from '../lib/sections';
 
 function AnimatedSection({ children, className = '', delay = 0 }) {
@@ -59,14 +59,21 @@ export default function CareerPage() {
   const locations = [t('careerExtended.locations.all'), ...uniq(jobOpenings.map((j) => j.location))];
   const experiences = [t('careerExtended.experiences.all'), ...uniq(jobOpenings.map((j) => j.experience))];
 
-  const benefits = [
-    { icon: FiZap, title: t('careerExtended.benefits.realWorldImpact.title'), desc: t('careerExtended.benefits.realWorldImpact.desc') },
-    { icon: FiUsers, title: t('careerExtended.benefits.collaborativeTeams.title'), desc: t('careerExtended.benefits.collaborativeTeams.desc') },
-    { icon: FiTrendingUp, title: t('careerExtended.benefits.innovationDriven.title'), desc: t('careerExtended.benefits.innovationDriven.desc') },
-    { icon: FiUser, title: t('careerExtended.benefits.ownership.title'), desc: t('careerExtended.benefits.ownership.desc') },
-    { icon: FiBookOpen, title: t('careerExtended.benefits.learnAndGrow.title'), desc: t('careerExtended.benefits.learnAndGrow.desc') },
-    { icon: FiAward, title: t('careerExtended.benefits.careerGrowth.title'), desc: t('careerExtended.benefits.careerGrowth.desc') },
-  ];
+  const BENEFIT_ICONS = [FiZap, FiUsers, FiTrendingUp, FiUser, FiBookOpen, FiAward];
+  const benefits = careerPage?.benefits?.length
+    ? careerPage.benefits.map((b, i) => ({
+        icon: BENEFIT_ICONS[i % BENEFIT_ICONS.length],
+        title: b.title,
+        desc: b.description,
+      }))
+    : [
+        { icon: FiZap, title: t('careerExtended.benefits.realWorldImpact.title'), desc: t('careerExtended.benefits.realWorldImpact.desc') },
+        { icon: FiUsers, title: t('careerExtended.benefits.collaborativeTeams.title'), desc: t('careerExtended.benefits.collaborativeTeams.desc') },
+        { icon: FiTrendingUp, title: t('careerExtended.benefits.innovationDriven.title'), desc: t('careerExtended.benefits.innovationDriven.desc') },
+        { icon: FiUser, title: t('careerExtended.benefits.ownership.title'), desc: t('careerExtended.benefits.ownership.desc') },
+        { icon: FiBookOpen, title: t('careerExtended.benefits.learnAndGrow.title'), desc: t('careerExtended.benefits.learnAndGrow.desc') },
+        { icon: FiAward, title: t('careerExtended.benefits.careerGrowth.title'), desc: t('careerExtended.benefits.careerGrowth.desc') },
+      ];
 
   const teams = [
     { name: t('careerExtended.teams.rnd'), icon: FiCpu, image: '/images/process/design-and-engineering.webp' },
@@ -79,13 +86,25 @@ export default function CareerPage() {
     { name: t('careerExtended.teams.business'), icon: FiBriefcase, image: '/images/process/ip-oriented-product.webp' },
   ];
 
-  const hiringSteps = [
-    { step: '01', title: t('careerExtended.hiringSteps.apply.title'), desc: t('careerExtended.hiringSteps.apply.desc') },
-    { step: '02', title: t('careerExtended.hiringSteps.screening.title'), desc: t('careerExtended.hiringSteps.screening.desc') },
-    { step: '03', title: t('careerExtended.hiringSteps.technicalRound.title'), desc: t('careerExtended.hiringSteps.technicalRound.desc') },
-    { step: '04', title: t('careerExtended.hiringSteps.interview.title'), desc: t('careerExtended.hiringSteps.interview.desc') },
-    { step: '05', title: t('careerExtended.hiringSteps.welcome.title'), desc: t('careerExtended.hiringSteps.welcome.desc') },
-  ];
+  const hiringSteps = careerPage?.hiringSteps?.length
+    ? careerPage.hiringSteps.map((s, i) => ({
+        step: s.step || String(i + 1).padStart(2, '0'),
+        title: s.title,
+        desc: s.description,
+      }))
+    : [
+        { step: '01', title: t('careerExtended.hiringSteps.apply.title'), desc: t('careerExtended.hiringSteps.apply.desc') },
+        { step: '02', title: t('careerExtended.hiringSteps.screening.title'), desc: t('careerExtended.hiringSteps.screening.desc') },
+        { step: '03', title: t('careerExtended.hiringSteps.technicalRound.title'), desc: t('careerExtended.hiringSteps.technicalRound.desc') },
+        { step: '04', title: t('careerExtended.hiringSteps.interview.title'), desc: t('careerExtended.hiringSteps.interview.desc') },
+        { step: '05', title: t('careerExtended.hiringSteps.welcome.title'), desc: t('careerExtended.hiringSteps.welcome.desc') },
+      ];
+
+  const hiringStepCols = hiringSteps.length <= 3
+    ? 'lg:grid-cols-3'
+    : hiringSteps.length === 4
+      ? 'lg:grid-cols-4'
+      : 'lg:grid-cols-5';
 
   const statsData = [
     { icon: FiBriefcase, stat: '2016', label: t('careerExtended.stats.yearFounded') },
@@ -95,7 +114,7 @@ export default function CareerPage() {
   ];
 
   const cultureImages = [
-    { src: '/images/about/life-at-walnut.webp', alt: 'Life at Walnut' },
+    { src: careerPage?.cultureImage || '/images/about/life-at-walnut.webp', alt: careerPage?.cultureTitle || 'Life at Walnut' },
   ];
 
   const filteredJobs = jobOpenings.filter(job => {
@@ -108,6 +127,9 @@ export default function CareerPage() {
     return matchesDept && matchesLocation && matchesExperience && matchesSearch;
   });
 
+  // Admin > Content > Section Visibility flips any of these blocks to Hidden;
+  // the section then drops out of the page (and out of the JobPosting
+  // structured data) on the next publish.
   const show = (name) => isSectionVisible('career', name);
 
   return (
@@ -121,16 +143,16 @@ export default function CareerPage() {
       
       {/* JobPosting Structured Data */}
       <Helmet>
-        {show('openings') && jobOpenings.map((job) => (
-          <script key={job.key} type="application/ld+json">
+        {show('openings') && jobOpenings.map((job, idx) => (
+          <script key={`${job.title}-${idx}`} type="application/ld+json">
             {JSON.stringify({
               "@context": "https://schema.org",
               "@type": "JobPosting",
               "title": job.title,
-              "description": job.description,
+              "description": job.requirements ? `${job.description}\n\nRequirements: ${job.requirements}` : job.description,
               "datePosted": new Date().toISOString().split('T')[0],
-              "validThrough": new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-              "employmentType": job.type.toUpperCase().replace('-', '_'),
+              "validThrough": job.closesOn || new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+              "employmentType": (job.type || 'Full-time').toUpperCase().replace('-', '_'),
               "hiringOrganization": {
                 "@type": "Organization",
                 "name": "Walnut Technologies Pvt. Ltd.",
@@ -153,8 +175,8 @@ export default function CareerPage() {
                 "currency": "INR",
                 "value": {
                   "@type": "QuantitativeValue",
-                  "minValue": parseInt(job.salary.match(/[\d]+/g)?.[0] || "5") * 100000,
-                  "maxValue": parseInt(job.salary.match(/[\d]+/g)?.[1] || "15") * 100000,
+                  "minValue": parseInt((job.salary || '').match(/[\d]+/g)?.[0] || "5") * 100000,
+                  "maxValue": parseInt((job.salary || '').match(/[\d]+/g)?.[1] || "15") * 100000,
                   "unitText": "YEAR"
                 }
               }
@@ -175,7 +197,7 @@ export default function CareerPage() {
                 transition={{ duration: 0.5 }}
                 className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3"
               >
-                {t('career.title')}
+                {careerPage?.eyebrow || t('career.title')}
               </motion.p>
 
               <motion.h1
@@ -184,7 +206,7 @@ export default function CareerPage() {
                 transition={{ duration: 0.7, delay: 0.1 }}
                 className="text-3xl md:text-4xl lg:text-5xl font-bold font-display text-slate-900 mb-4 leading-tight"
               >
-                {t('career.subtitle')}
+                {careerPage?.title || t('career.subtitle')}
               </motion.h1>
 
               <motion.p
@@ -193,7 +215,7 @@ export default function CareerPage() {
                 transition={{ duration: 0.7, delay: 0.2 }}
                 className="text-sm text-slate-500 mb-6 max-w-lg leading-relaxed"
               >
-                {t('career.intro')}
+                {careerPage?.intro || t('career.intro')}
               </motion.p>
 
               <motion.div
@@ -202,13 +224,17 @@ export default function CareerPage() {
                 transition={{ duration: 0.7, delay: 0.3 }}
                 className="flex flex-wrap gap-3 mb-6"
               >
+                {show('openings') && (
                 <a href="#openings" className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-colors duration-300">
                   {t('careerExtended.explorePositions')}
                   <FiArrowRight className="w-4 h-4" />
                 </a>
+                )}
+                {show('culture') && (
                 <a href="#culture" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-lg font-semibold text-sm transition-colors duration-300">
                   {t('careerExtended.lifeAtWalnut')}
                 </a>
+                )}
               </motion.div>
             </div>
 
@@ -220,7 +246,7 @@ export default function CareerPage() {
             >
               <div className="relative flex items-center justify-center rounded-2xl overflow-hidden shadow-2xl">
                 <Picture sizes="(max-width: 1023px) 100vw, 50vw"
-                  src="/images/backgrounds/career.webp"
+                  src={careerPage?.heroImage || '/images/backgrounds/career.webp'}
                   alt="Walnut Technologies Team"
                   className="block h-auto w-full object-contain object-center"
                   loading="eager"
@@ -239,12 +265,12 @@ export default function CareerPage() {
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection>
             <div className="text-center mb-8">
-              <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{t('careerExtended.whyWalnut')}</p>
+              <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{careerPage?.whyWalnutEyebrow || t('careerExtended.whyWalnut')}</p>
               <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-2">
                 {t('careerExtended.moreThanJob')}{' '}
                 <span className="text-blue-600">{t('careerExtended.buildSomethingReal')}</span>
               </h2>
-              <p className="text-sm text-slate-500 max-w-2xl mx-auto">{t('careerExtended.whyWalnutDesc')}</p>
+              <p className="text-sm text-slate-500 max-w-2xl mx-auto">{careerPage?.whyWalnutDescription || t('careerExtended.whyWalnutDesc')}</p>
             </div>
           </AnimatedSection>
 
@@ -272,10 +298,10 @@ export default function CareerPage() {
           <div className="grid lg:grid-cols-5 gap-8 items-center">
             <AnimatedSection className="lg:col-span-2">
               <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold font-display text-slate-900 mb-4">
-                {t('careerExtended.lifeAtWalnutTitle')}
+                {careerPage?.cultureTitle || t('careerExtended.lifeAtWalnutTitle')}
               </h2>
               <p className="text-sm text-slate-500 mb-6 leading-relaxed">
-                {t('careerExtended.cultureDesc')}
+                {careerPage?.cultureDescription || t('careerExtended.cultureDesc')}
               </p>
               <Link to="/about" className="inline-flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-sm transition-colors">
                 {t('careerExtended.exploreOurCulture')}
@@ -314,7 +340,7 @@ export default function CareerPage() {
             </h2>
           </AnimatedSection>
 
-          <div className={`grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 ${show('hiring') ? 'mb-12' : ''}`}>
+          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-8 gap-3 mb-12">
             {teams.map((team, i) => (
               <AnimatedSection key={team.name} delay={i * 0.04}>
                 <div className="group text-center">
@@ -339,15 +365,15 @@ export default function CareerPage() {
           {show('hiring') && (
           <>
           <AnimatedSection>
-            <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{t('careerExtended.hiringProcess')}</p>
+            <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{careerPage?.hiringProcessEyebrow || t('careerExtended.hiringProcess')}</p>
             <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-6">
-              {t('careerExtended.simpleSteps')}
+              {careerPage?.hiringProcessTitle || t('careerExtended.simpleSteps')}
             </h2>
           </AnimatedSection>
 
-          <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className={`grid sm:grid-cols-2 ${hiringStepCols} gap-4`}>
             {hiringSteps.map((step, i) => (
-              <AnimatedSection key={step.step} delay={i * 0.08}>
+              <AnimatedSection key={`${step.step}-${step.title}`} delay={i * 0.08}>
                 <div className="relative">
                   {i < hiringSteps.length - 1 && (
                     <div className="hidden lg:block absolute top-6 left-1/2 ml-6 w-[calc(100%-2rem)] h-0.5 bg-blue-200" />
@@ -363,6 +389,14 @@ export default function CareerPage() {
               </AnimatedSection>
             ))}
           </div>
+
+          {careerPage?.hiringProcessNote && (
+            <AnimatedSection delay={0.1}>
+              <div className="mt-6 rounded-xl border border-blue-100 bg-blue-50/60 px-5 py-4 text-xs text-slate-700 leading-relaxed whitespace-pre-line">
+                {careerPage.hiringProcessNote}
+              </div>
+            </AnimatedSection>
+          )}
           </>
           )}
         </div>
@@ -374,9 +408,9 @@ export default function CareerPage() {
       <section id="openings" className="py-10 md:py-14 bg-slate-50">
         <div className="mx-auto px-4 sm:px-6 lg:px-8">
           <AnimatedSection>
-            <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{t('careerExtended.findNextChallenge')}</p>
+            <p className="text-blue-600 font-semibold text-sm tracking-wider uppercase mb-3">{careerPage?.openingsEyebrow || t('careerExtended.findNextChallenge')}</p>
             <h2 className="text-2xl md:text-3xl font-bold font-display text-slate-900 mb-6">
-              {t('careerExtended.exploreOpportunities')}
+              {careerPage?.openingsTitle || t('careerExtended.exploreOpportunities')}
             </h2>
           </AnimatedSection>
 
@@ -443,7 +477,7 @@ export default function CareerPage() {
                   transition={{ duration: 0.3, delay: i * 0.05 }}
                 >
                   <Link
-                    to={`/apply?title=${encodeURIComponent(job.title)}&dept=${encodeURIComponent(job.department)}&exp=${encodeURIComponent(job.experience)}&salary=${encodeURIComponent(job.salary)}`}
+                    to={`/apply?title=${encodeURIComponent(job.title)}&dept=${encodeURIComponent(job.department)}&exp=${encodeURIComponent(job.experience || '')}&salary=${encodeURIComponent(job.salary || '')}`}
                     className="group block bg-white rounded-xl p-4 border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all duration-300 h-full"
                   >
                     <div className="flex items-start justify-between mb-3">
@@ -465,11 +499,33 @@ export default function CareerPage() {
                       <span>{job.location}</span>
                       <span className="w-1 h-1 rounded-full bg-slate-300" />
                       <span>{job.type}</span>
+                      {job.experience && (
+                        <>
+                          <span className="w-1 h-1 rounded-full bg-slate-300" />
+                          <span>{job.experience}</span>
+                        </>
+                      )}
                     </div>
                     
                     <p className="text-slate-500 text-xs leading-relaxed">
                       {job.description}
                     </p>
+
+                    {job.requirements && (
+                      <p className="mt-2 text-xs text-slate-600 leading-relaxed line-clamp-2">
+                        <span className="font-semibold text-slate-700">Requirements:</span> {job.requirements}
+                      </p>
+                    )}
+
+                    {job.tags?.length > 0 && (
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {job.tags.slice(0, 4).map((tag) => (
+                          <span key={tag} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </Link>
                 </motion.div>
               ))}
@@ -487,9 +543,9 @@ export default function CareerPage() {
 
       {show('cta') && (
       <CtaSection
-        eyebrow="Join the Team"
-        title="Don't See Your Role?"
-        description="We're always looking for talented engineers and designers. Tell us about yourself - we'd love to talk."
+        eyebrow={careerPage?.ctaEyebrow || 'Join the Team'}
+        title={careerPage?.ctaTitle || "Don't See Your Role?"}
+        description={careerPage?.ctaDescription || "We're always looking for talented engineers and designers. Tell us about yourself - we'd love to talk."}
         showQuote={false}
       />
       )}

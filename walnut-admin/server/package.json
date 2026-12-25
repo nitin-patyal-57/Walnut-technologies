@@ -8,8 +8,9 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.js",
     "start": "node --env-file-if-exists=.env src/index.js",
     "seed": "node --env-file-if-exists=.env scripts/seed.js",
+    "invite": "node --env-file-if-exists=.env scripts/invite.js",
     "create-admin": "node --env-file-if-exists=.env scripts/create-admin.js",
-    "test": "node test/e2e.mjs",
+    "test": "node test/site-map.mjs && node test/e2e.mjs",
     "reset-mfa": "node --env-file-if-exists=.env scripts/reset-mfa.js"
   },
   "dependencies": {

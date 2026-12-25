@@ -63,7 +63,13 @@ export function AuthProvider({ children }) {
     clearNotice: () => setNotice(''),
     signedIn: (u) => { setUser(u); setStatus('signed-in'); setNotice(''); },
     updateUser: (u) => setUser(u),
-    can: (perm) => Boolean(user && (user.permissions.includes('*') || user.permissions.includes(perm))),
+    // Mirrors the server's can(): '*' matches everything, and a scoped grant
+    // like content:read:careers matches exactly that section.
+    can: (perm) => Boolean(user && user.permissions.some(
+      (granted) => granted === '*'
+        || granted === perm
+        || (granted.endsWith(':*') && perm.startsWith(granted.slice(0, -1))),
+    )),
     logout: async () => {
       await api('/auth/logout', { method: 'POST' }).catch(() => {});
       signedOut('');

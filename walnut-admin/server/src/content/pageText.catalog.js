@@ -10154,18 +10154,6 @@ export default [
       "label": "Stat"
      },
      {
-      "id": "a3162fccd46b",
-      "kind": "image",
-      "text": "/images/about/life-at-walnut.webp",
-      "label": "Image"
-     },
-     {
-      "id": "d3762adadb38",
-      "kind": "text",
-      "text": "Life at Walnut",
-      "label": "Image description (alt text)"
-     },
-     {
       "id": "8e36a4cc7f06",
       "kind": "text",
       "text": "Walnut Careers in Mohali",
@@ -10182,12 +10170,6 @@ export default [
       "kind": "text",
       "text": "walnut career, walnut careers, walnut technologies jobs, electronics jobs mohali, embedded systems jobs india, IoT jobs india, medical device careers, software jobs mohali",
       "label": "Search keywords"
-     },
-     {
-      "id": "2b540c0ab3bb",
-      "kind": "image",
-      "text": "/images/backgrounds/career.webp",
-      "label": "Image"
      },
      {
       "id": "0d49bf5a8933",
@@ -10226,40 +10208,10 @@ export default [
       "label": "Screen-reader label"
      },
      {
-      "id": "6866d53b846d",
+      "id": "336496b36e9b",
       "kind": "text",
-      "text": "Join the Team",
-      "label": "Eyebrow"
-     },
-     {
-      "id": "9d3e05cbc4ce",
-      "kind": "text",
-      "text": "Don't See Your Role?",
-      "label": "Title"
-     },
-     {
-      "id": "9ad6c3281dc5",
-      "kind": "text",
-      "text": "We're always looking for talented engineers and designers. Tell us about yourself - we'd love to talk.",
-      "label": "Description"
-     },
-     {
-      "id": "8c4a04260619",
-      "kind": "text",
-      "text": "Join Our Team",
-      "label": "Title"
-     },
-     {
-      "id": "330c41210ebb",
-      "kind": "text",
-      "text": "Walnut Careers: Build the Future of Electronics Manufacturing",
-      "label": "Subtitle"
-     },
-     {
-      "id": "7bfdf7fc5bb3",
-      "kind": "text",
-      "text": "Explore open positions in engineering, R&D, manufacturing and software at Walnut Technologies in Mohali, Punjab — and build products that ship worldwide.",
-      "label": "Intro"
+      "text": "Requirements:",
+      "label": "Requirements: …"
      },
      {
       "id": "b06e660ba620",
@@ -10298,12 +10250,6 @@ export default [
       "label": "Team members"
      },
      {
-      "id": "56b052371fb4",
-      "kind": "text",
-      "text": "Why Walnut?",
-      "label": "Why walnut"
-     },
-     {
       "id": "9881688f81f5",
       "kind": "text",
       "text": "More Than a Job.",
@@ -10314,96 +10260,6 @@ export default [
       "kind": "text",
       "text": "Build Something Real.",
       "label": "Build something real"
-     },
-     {
-      "id": "ca1602f23f85",
-      "kind": "text",
-      "text": "At Walnut Technologies, you don't just work on projects – you work on products that move from ideas and prototypes to real-world impact.",
-      "label": "Why walnut desc"
-     },
-     {
-      "id": "be1c9768e7d8",
-      "kind": "text",
-      "text": "Real-World Impact",
-      "label": "Title"
-     },
-     {
-      "id": "5cb3446a53d9",
-      "kind": "text",
-      "text": "Work on products that solve real problems and improve lives.",
-      "label": "Description"
-     },
-     {
-      "id": "d9431b33f536",
-      "kind": "text",
-      "text": "Collaborative Teams",
-      "label": "Title"
-     },
-     {
-      "id": "b42714d449d4",
-      "kind": "text",
-      "text": "Work with talented people across multiple disciplines.",
-      "label": "Description"
-     },
-     {
-      "id": "bef597169309",
-      "kind": "text",
-      "text": "Innovation Driven",
-      "label": "Title"
-     },
-     {
-      "id": "3510187e6cd1",
-      "kind": "text",
-      "text": "Encouraging new ideas, research and cutting-edge technologies.",
-      "label": "Description"
-     },
-     {
-      "id": "507b6bc5350c",
-      "kind": "text",
-      "text": "Ownership",
-      "label": "Title"
-     },
-     {
-      "id": "6f9a2325f745",
-      "kind": "text",
-      "text": "Take responsibility, make decisions and see your impact.",
-      "label": "Description"
-     },
-     {
-      "id": "4f3a602ed91b",
-      "kind": "text",
-      "text": "Learn & Grow",
-      "label": "Title"
-     },
-     {
-      "id": "11306f671983",
-      "kind": "text",
-      "text": "Continuous learning opportunities to build your future.",
-      "label": "Description"
-     },
-     {
-      "id": "d3efe031289b",
-      "kind": "text",
-      "text": "Career Growth",
-      "label": "Title"
-     },
-     {
-      "id": "69e123823e82",
-      "kind": "text",
-      "text": "Clear growth paths and opportunities to advance.",
-      "label": "Description"
-     },
-     {
-      "id": "4e33d6ed360a",
-      "kind": "text",
-      "text": "Find Your Next Challenge",
-      "label": "Find next challenge"
-     },
-     {
-      "id": "bad39f04a5b9",
-      "kind": "text",
-      "text": "Explore Open Opportunities",
-      "label": "Explore opportunities"
      },
      {
       "id": "d9707af82bdf",
@@ -10495,94 +10351,10 @@ export default [
       "text": "Business"
      },
      {
-      "id": "702d508c3f3d",
-      "kind": "text",
-      "text": "Life at Walnut",
-      "label": "Life at walnut title"
-     },
-     {
-      "id": "fedd7ad99f65",
-      "kind": "text",
-      "text": "We are a team of curious, passionate and driven individuals who love building innovative solutions.",
-      "label": "Culture desc"
-     },
-     {
       "id": "cb7eef6d9cdf",
       "kind": "text",
       "text": "Explore Our Culture",
       "label": "Explore our culture"
-     },
-     {
-      "id": "996c0a8ccbbd",
-      "kind": "text",
-      "text": "Our Hiring Process",
-      "label": "Hiring process"
-     },
-     {
-      "id": "865882355b69",
-      "kind": "text",
-      "text": "Simple Steps, Meaningful Connections",
-      "label": "Simple steps"
-     },
-     {
-      "id": "b0d79ac99a1e",
-      "kind": "text",
-      "text": "Apply",
-      "label": "Title"
-     },
-     {
-      "id": "0b576dadae4e",
-      "kind": "text",
-      "text": "Submit your application and tell us what you can build.",
-      "label": "Description"
-     },
-     {
-      "id": "eed97249c73b",
-      "kind": "text",
-      "text": "Screening",
-      "label": "Title"
-     },
-     {
-      "id": "46ab48bf7c0a",
-      "kind": "text",
-      "text": "Our team reviews your profile and gets in touch.",
-      "label": "Description"
-     },
-     {
-      "id": "53e02c22127f",
-      "kind": "text",
-      "text": "Technical Round",
-      "label": "Title"
-     },
-     {
-      "id": "05310dc1ab4b",
-      "kind": "text",
-      "text": "Show us how you think and solve real problems.",
-      "label": "Description"
-     },
-     {
-      "id": "41a4f562a73a",
-      "kind": "text",
-      "text": "Interview",
-      "label": "Title"
-     },
-     {
-      "id": "a119c8f42013",
-      "kind": "text",
-      "text": "Meet the team and explore how we can grow together.",
-      "label": "Description"
-     },
-     {
-      "id": "987df8dc7b09",
-      "kind": "text",
-      "text": "Welcome",
-      "label": "Title"
-     },
-     {
-      "id": "c3cb920f29a6",
-      "kind": "text",
-      "text": "Kickstart your journey and build the future with Walnut.",
-      "label": "Description"
      }
     ]
    }

@@ -1,26 +1,51 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useBlocker, useParams } from 'react-router-dom';
-import { FiArrowLeft, FiChevronRight, FiRotateCcw, FiSave } from 'react-icons/fi';
+import { FiArrowLeft, FiChevronDown, FiChevronRight, FiExternalLink, FiRotateCcw, FiSave } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import ContentSearch from '../components/ContentSearch';
 import { FieldGroup, ListEditor } from '../components/fields';
 import PageTextEditor from '../components/PageTextEditor';
-import { Alert, Badge, Button, ConfirmModal, PageHeader, PageLoader, useToast } from '../components/ui';
+import { Alert, Badge, Button, ConfirmModal, PageHeader, PageLoader, cx, useToast } from '../components/ui';
 import { api } from '../lib/api';
-import { timeAgo } from '../lib/format';
+import { SITE_MAP, stepLink, whereIs } from '../lib/siteMap';
+
+// Which pages are unfolded, kept for the tab so that coming back from an
+// editor does not lose your place.
+const OPEN_PAGES = 'wa-content-open';
+function readOpenPages() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(OPEN_PAGES));
+    if (Array.isArray(saved)) return saved;
+  } catch { /* storage blocked or unreadable */ }
+  return ['home'];
+}
 
 export function ContentIndex() {
   const { data, isLoading, error } = useQuery({ queryKey: ['content'], queryFn: () => api('/content') });
 
-  const groups = useMemo(() => {
-    const map = new Map();
-    for (const c of data?.collections || []) {
-      if (!map.has(c.group)) map.set(c.group, []);
-      map.get(c.group).push(c);
-    }
-    return [...map];
+  const [open, setOpen] = useState(readOpenPages);
+
+  const pages = useMemo(() => {
+    const byKey = new Map((data?.collections || []).map((c) => [c.key, c]));
+    const placed = SITE_MAP.map((page) => ({
+      ...page,
+      steps: page.steps.filter((s) => byKey.has(s.key)).map((s) => ({ ...s, collection: byKey.get(s.key) })),
+    }));
+    const listed = new Set(SITE_MAP.flatMap((p) => p.steps.map((s) => s.key)));
+    const rest = [...byKey.values()].filter((c) => !listed.has(c.key));
+    placed.push({
+      id: 'other', title: 'Everything Else', summary: 'Parts not filed under a page yet.',
+      steps: rest.map((c) => ({ title: c.label, hint: c.description, key: c.key, collection: c })),
+    });
+    return placed.filter((p) => p.steps.length);
   }, [data]);
+
+  const toggle = (id) => {
+    const next = open.includes(id) ? open.filter((x) => x !== id) : [...open, id];
+    setOpen(next);
+    try { sessionStorage.setItem(OPEN_PAGES, JSON.stringify(next)); } catch { /* storage blocked */ }
+  };
 
   if (isLoading) return <PageLoader />;
   if (error) return <Alert>{error.message}</Alert>;
@@ -30,36 +55,58 @@ export function ContentIndex() {
     <>
       <PageHeader
         title="Website Content"
-        description="Edit text, lists and images used on walnut-technologies.vercel.app. Changes are saved as drafts until you publish."
+        description="Edit text, lists and images used on www.walnutai.tech. Changes are saved as drafts until you publish."
         actions={changed > 0 && <Link to="/publish" className="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink hover:opacity-90">Publish {changed} change{changed > 1 ? 's' : ''}</Link>}
       />
       <ContentSearch>
-      <div className="space-y-8">
-        {groups.map(([group, items]) => (
-          <section key={group}>
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted">{group}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((c) => (
-                <li key={c.key}>
-                  <Link to={`/content/${c.key}`} className="card flex h-full flex-col p-4 transition hover:border-accent/50">
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="font-semibold">{c.label}</h3>
-                      {c.changed ? <Badge tone="warn">Draft</Badge> : <FiChevronRight className="mt-0.5 h-4 w-4 text-muted" />}
-                    </div>
-                    <p className="mt-1 flex-1 text-xs text-muted">{c.description}</p>
-                    <p className="mt-3 text-[11px] text-muted">
-                      {c.kind === 'pageText'
-                        ? (c.count ? `${c.count} change${c.count === 1 ? '' : 's'} from the original · ` : 'Original wording')
-                        : c.count !== null && `${c.count} item${c.count === 1 ? '' : 's'} · `}
-                      {c.kind === 'pageText' && !c.count && !c.changed ? '' : c.changed ? `edited ${timeAgo(c.draftUpdatedAt)}` : `published ${timeAgo(c.publishedAt)}`}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+        <p className="mb-3 text-sm text-muted">Or pick a page. Pages follow the website's order, and each page lists its parts from top to bottom.</p>
+        <ol className="space-y-3">
+          {pages.map((page, i) => {
+            const isOpen = open.includes(page.id);
+            const drafts = new Set(page.steps.filter((s) => s.collection.changed).map((s) => s.key)).size;
+            return (
+              <li key={page.id} className="card overflow-hidden">
+                <div className="flex items-center gap-2 pr-4">
+                  <h2 className="min-w-0 flex-1">
+                    <button type="button" onClick={() => toggle(page.id)} aria-expanded={isOpen} aria-controls={`page-${page.id}`} className="flex w-full items-center gap-3 px-4 py-4 text-left hover:bg-subtle/60">
+                      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-semibold text-accent-ink">{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block font-semibold">{page.title}</span>
+                        <span className="block text-xs text-muted">{page.summary}</span>
+                      </span>
+                      {drafts > 0 && <Badge tone="warn">{drafts} draft{drafts > 1 ? 's' : ''}</Badge>}
+                      <FiChevronDown className={cx('h-4 w-4 shrink-0 text-muted transition-transform', isOpen && 'rotate-180')} aria-hidden />
+                    </button>
+                  </h2>
+                  {page.path && (
+                    <a href={`https://www.walnutai.tech${page.path}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${page.title} on the website`} className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent hover:underline">
+                      <FiExternalLink className="h-3.5 w-3.5" aria-hidden /> <span className="hidden sm:inline">View on website</span>
+                    </a>
+                  )}
+                </div>
+                {isOpen && (
+                  <ol id={`page-${page.id}`} className="divide-y divide-line border-t border-line">
+                    {page.steps.map((s, n) => (
+                      <li key={`${s.key}-${s.title}`}>
+                        <Link to={stepLink(s)} className="flex items-center gap-3 px-4 py-3 hover:bg-subtle/60">
+                          <span className="w-8 shrink-0 text-center text-xs font-semibold text-muted">{i + 1}.{n + 1}</span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-medium">{s.title}</span>
+                            <span className="block text-xs text-muted">{s.hint}</span>
+                          </span>
+                          {/* Drafts are tracked per collection, so a step showing only part of one can't tell whether the draft is its own. */}
+                          {!s.sections && s.collection.changed && <Badge tone="warn">Draft</Badge>}
+                          {s.collection.kind === 'list' && <span className="shrink-0 text-xs text-muted">{s.collection.count} item{s.collection.count === 1 ? '' : 's'}</span>}
+                          <FiChevronRight className="h-4 w-4 shrink-0 text-muted" aria-hidden />
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            );
+          })}
+        </ol>
       </ContentSearch>
     </>
   );
@@ -70,7 +117,7 @@ export function ContentEdit() {
   const { can } = useAuth();
   const toast = useToast();
   const qc = useQueryClient();
-  const readOnly = !can('content:edit');
+  const readOnly = !can('content:edit') && !can(`content:edit:${key}`);
 
   const { data, isLoading, error } = useQuery({ queryKey: ['content', key], queryFn: () => api(`/content/${key}`) });
   const [value, setValue] = useState(null);
@@ -180,13 +227,17 @@ export function ContentEdit() {
 
   if (isLoading || value === null) return error ? <Alert>{error.message}</Alert> : <PageLoader />;
   const def = data.definition;
+  const place = whereIs(key);
+  const title = place?.step?.title || def.label;
 
   return (
     <div className="pb-24">
-      <Link to="/content" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><FiArrowLeft /> Website Content</Link>
+      {can('content:read') && (
+        <Link to="/content" className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><FiArrowLeft /> Website Content{place && ` › ${place.page.title}`}</Link>
+      )}
       <PageHeader
-        title={<span className="flex flex-wrap items-center gap-2">{def.label} {data.changed && <Badge tone="warn">Unpublished draft</Badge>}</span>}
-        description={def.description}
+        title={<span className="flex flex-wrap items-center gap-2">{title} {data.changed && <Badge tone="warn">Unpublished draft</Badge>}</span>}
+        description={place?.step?.hint || def.description}
       />
 
       {readOnly && <Alert tone="info" className="mb-4">You have view-only access.</Alert>}
@@ -226,7 +277,7 @@ export function ContentEdit() {
             </div>
             {data.changed && !dirty && <Button variant="ghost" icon={FiRotateCcw} onClick={() => setConfirmDiscard(true)}>Discard draft</Button>}
             {dirty && <Button variant="ghost" onClick={() => { setValue(JSON.parse(baseline)); setSaveError(''); }}>Undo edits</Button>}
-            {data.changed && !dirty && can('content:publish') && <Link to="/publish" className="inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-subtle">Go to publish</Link>}
+            {data.changed && !dirty && (can('content:publish') || can(`content:publish:${key}`)) && <Link to="/publish" className="inline-flex items-center rounded-lg border border-line px-4 py-2 text-sm font-semibold hover:bg-subtle">Go to publish</Link>}
             <Button icon={FiSave} loading={save.isPending} disabled={!dirty || !!conflict} onClick={() => save.mutate()}>Save draft</Button>
           </div>
         </div>
@@ -237,7 +288,7 @@ export function ContentEdit() {
       </ConfirmModal>
 
       <ConfirmModal open={blocker.state === 'blocked'} title="Leave without saving?" confirmLabel="Leave" onConfirm={() => blocker.proceed?.()} onClose={() => blocker.reset?.()}>
-        Your unsaved edits to {def.label} will be lost.
+        Your unsaved edits to {title} will be lost.
       </ConfirmModal>
     </div>
   );

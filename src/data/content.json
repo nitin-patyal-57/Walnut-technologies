@@ -1309,5 +1309,77 @@
       "status": "Open",
       "closesOn": ""
     }
-  ]
+  ],
+  "careerPage": {
+    "eyebrow": "Careers",
+    "title": "Join Our Journey",
+    "intro": "We're building the next generation of connected technology. Join our team of passionate engineers, designers and innovators.",
+    "heroImage": "/images/backgrounds/career.webp",
+    "hiringProcessEyebrow": "Our Hiring Process",
+    "hiringProcessTitle": "Simple Steps, Meaningful Connections",
+    "hiringProcessNote": "",
+    "hiringSteps": [
+      {
+        "step": "01",
+        "title": "Apply",
+        "description": "Submit your application and tell us what you can build."
+      },
+      {
+        "step": "02",
+        "title": "Screening",
+        "description": "Our team reviews your profile and gets in touch."
+      },
+      {
+        "step": "03",
+        "title": "Technical Round",
+        "description": "Show us how you think and solve real problems."
+      },
+      {
+        "step": "04",
+        "title": "Interview",
+        "description": "Meet the team and explore how we can grow together."
+      },
+      {
+        "step": "05",
+        "title": "Welcome",
+        "description": "Kickstart your journey and build the future with Walnut."
+      }
+    ],
+    "whyWalnutEyebrow": "Why Walnut?",
+    "whyWalnutDescription": "At Walnut Technologies, you don't just work on projects – you work on products that move from ideas and prototypes to real-world impact.",
+    "benefits": [
+      {
+        "title": "Real-World Impact",
+        "description": "Work on products that solve real problems and improve lives."
+      },
+      {
+        "title": "Collaborative Teams",
+        "description": "Work with talented people across multiple disciplines."
+      },
+      {
+        "title": "Innovation Driven",
+        "description": "Encouraging new ideas, research and cutting-edge technologies."
+      },
+      {
+        "title": "Ownership",
+        "description": "Take responsibility, make decisions and see your impact."
+      },
+      {
+        "title": "Learn & Grow",
+        "description": "Continuous learning opportunities to build your future."
+      },
+      {
+        "title": "Career Growth",
+        "description": "Clear growth paths and opportunities to advance."
+      }
+    ],
+    "cultureTitle": "Life at Walnut",
+    "cultureDescription": "We are a team of curious, passionate and driven individuals who love building innovative solutions.",
+    "cultureImage": "/images/about/life-at-walnut.webp",
+    "openingsEyebrow": "Find Your Next Challenge",
+    "openingsTitle": "Explore Open Opportunities",
+    "ctaEyebrow": "Join the Team",
+    "ctaTitle": "Don't See Your Role?",
+    "ctaDescription": "We're always looking for talented engineers and designers. Tell us about yourself - we'd love to talk."
+  }
 }

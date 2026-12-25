@@ -226,6 +226,51 @@ await fetch(BASE + '/api/public/leads', {
   headers: { 'Content-Type': 'application/json', 'x-ingest-key': ingestKey },
   body: JSON.stringify({ type: 'quote', name: 'Ravi Mehta', email: 'ravi@acme.in', company: 'Acme Health', subject: 'Digital Blood Pressure', quantity: '5000', message: '=HYPERLINK("x")' }),
 });
+
+// Verify lead notification email payload targets both company & HR inboxes and includes resume attachment
+{
+  const sentPayloads = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === 'https://api.resend.com/emails') {
+      sentPayloads.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ id: 'test-email' }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    }
+    return origFetch(url, init);
+  };
+  config.resendApiKey = 're_test_key';
+  try {
+    const resumeContent = Buffer.from('%PDF-1.4 hr-check').toString('base64');
+    await origFetch(BASE + '/api/public/leads', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-ingest-key': ingestKey },
+      body: JSON.stringify({
+        type: 'application',
+        name: 'Neha Singh',
+        email: 'neha@example.com',
+        jobTitle: 'Firmware Engineer',
+        message: 'Attached resume',
+        resume: { filename: 'neha-cv.pdf', content: resumeContent },
+      }),
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    const mail = sentPayloads[0];
+    check(
+      'lead notification emails both contact and hr.mgr with resume attachment',
+      Boolean(mail)
+        && mail.to?.length === 2
+        && mail.to.includes('contact@walnutmedical.in')
+        && mail.to.includes('hr.mgr@walnutmedical.in')
+        && mail.reply_to === 'neha@example.com'
+        && mail.attachments?.[0]?.filename === 'neha-cv.pdf'
+        && mail.attachments?.[0]?.content === resumeContent,
+      mail,
+    );
+  } finally {
+    config.resendApiKey = '';
+    globalThis.fetch = origFetch;
+  }
+}
 r = await call(a, 'GET', '/api/leads?q=Acme');
 check('lead search finds quote', r.data.leads?.length === 1, r);
 const leadId = r.data.leads[0].id;
@@ -235,7 +280,7 @@ res = await fetch(BASE + '/api/leads/export.csv', { headers: { Cookie: a.header(
 const csv = await res.text();
 check('CSV export neutralises formulas', res.status === 200 && csv.includes(`"'=HYPERLINK`), csv.slice(0, 200));
 
-// Invite a sales user; ensure role scoping
+// Invite a sales user; ensure role scoping — Sales owns Products only
 r = await call(a, 'POST', '/api/users/invite', { name: 'Outside', email: 'someone@gmail.com', role: 'sales' });
 check('non-company email blocked', r.status === 400 && r.data.code === 'DOMAIN_NOT_ALLOWED', r);
 r = await call(a, 'POST', '/api/users/invite', { name: 'Sales Person', email: 'sales.test@walnutmedical.in', role: 'sales' });
@@ -243,16 +288,60 @@ check('invite sales user', r.status === 201 && r.data.inviteLink, r);
 const salesToken = new URL(r.data.inviteLink).searchParams.get('token');
 const s = jar();
 await call(s, 'POST', '/api/auth/accept-invite', { token: salesToken, password: 'Sales-Pass-2026' });
-r = await call(s, 'GET', '/api/leads');
-check('sales sees only enquiries', r.status === 200 && r.data.leads.every((l) => l.type !== 'application'), r);
-r = await call(s, 'GET', '/api/leads?type=application');
-check('sales cannot list applications', r.status === 403, r);
-r = await call(s, 'PUT', '/api/content/brand', { data: brand });
-check('sales cannot edit content', r.status === 403, r);
+r = await call(s, 'GET', '/api/content/products');
+check('sales opens the Products section', r.status === 200, r);
+r = await call(s, 'PUT', '/api/content/products', { data: [], baseUpdatedAt: r.data.draftUpdatedAt ?? null });
+check('sales saves the Products section', r.status === 200, r);
+r = await call(s, 'GET', '/api/content');
+check('sales content index lists only Products', r.status === 200 && r.data.collections.length === 1 && r.data.collections[0].key === 'products', r);
 r = await call(s, 'GET', '/api/content/search?q=walnut');
-check('sales cannot search content', r.status === 403, r);
+check('sales search stays inside Products', r.status === 200 && r.data.results.every((x) => x.key === 'products'), r);
+r = await call(s, 'GET', '/api/content/careers');
+check('sales cannot open the Career section', r.status === 403, r);
+r = await call(s, 'GET', '/api/leads');
+check('sales cannot see leads', r.status === 403, r);
+r = await call(s, 'PUT', '/api/content/brand', { data: brand });
+check('sales cannot edit other sections', r.status === 403, r);
+r = await call(s, 'GET', '/api/dashboard');
+check('sales dashboard is empty', r.status === 200 && Object.keys(r.data).length === 0, r);
 r = await call(s, 'GET', '/api/users');
 check('sales cannot manage users', r.status === 403, r);
+r = await call(s, 'POST', '/api/content/products/discard');
+check('sales can discard a draft in its own section', r.status === 200, r);
+
+// HR owns Careers (Job Openings + Hiring Process) and Job Applications
+r = await call(a, 'POST', '/api/users/invite', { name: 'Hr Person', email: 'hr.test@walnutmedical.in', role: 'hr' });
+check('invite hr user', r.status === 201 && r.data.inviteLink, r);
+const hrToken = new URL(r.data.inviteLink).searchParams.get('token');
+const h = jar();
+await call(h, 'POST', '/api/auth/accept-invite', { token: hrToken, password: 'Hr-Pass-2026' });
+r = await call(h, 'GET', '/api/content/careers');
+check('hr opens the Career section', r.status === 200, r);
+r = await call(h, 'GET', '/api/content/careerPage');
+check('hr opens Hiring Process & Career Page', r.status === 200 && r.data.draft?.hiringSteps?.length === 5, r);
+r = await call(h, 'GET', '/api/content');
+check('hr content index lists only Career sections', r.status === 200 && r.data.collections.length === 2 && r.data.collections.every((c) => ['careers', 'careerPage'].includes(c.key)), r);
+r = await call(h, 'PUT', '/api/content/careerPage', {
+  data: { ...r.data.collections ? (await call(h, 'GET', '/api/content/careerPage')).data.draft : {}, hiringProcessNote: 'Bring portfolio & ID proof.' },
+  baseUpdatedAt: (await call(h, 'GET', '/api/content/careerPage')).data.draftUpdatedAt ?? null,
+});
+check('hr saves Hiring Process note', r.status === 200 && r.data.changed === true, r);
+// Ensure HR publish only publishes Career sections, never other teams' drafts
+const brandBeforeHr = await call(a, 'GET', '/api/content/brand');
+await call(a, 'PUT', '/api/content/brand', { data: { ...brandBeforeHr.data.draft, tagline: 'Draft by Admin' }, baseUpdatedAt: brandBeforeHr.data.draftUpdatedAt ?? null });
+r = await call(h, 'POST', '/api/content/publish', { note: 'HR updates hiring process' });
+check('hr publishes Career changes only', r.status === 200 && r.data.version.changedKeys.join(',') === 'careerPage', r);
+const publicAfterHr = await call(a, 'GET', '/api/public/content');
+check('hr publish left brand draft unpublished', publicAfterHr.data.content.brand.tagline !== 'Draft by Admin' && publicAfterHr.data.content.careerPage.hiringProcessNote === 'Bring portfolio & ID proof.', publicAfterHr.data.content.careerPage);
+await call(a, 'POST', '/api/content/brand/discard');
+r = await call(h, 'GET', '/api/content/products');
+check('hr cannot open the Products section', r.status === 403, r);
+r = await call(h, 'GET', '/api/leads?type=application');
+check('hr cannot see job applications', r.status === 403, r);
+r = await call(h, 'GET', '/api/leads');
+check('hr cannot access leads inbox', r.status === 403, r);
+r = await call(h, 'GET', '/api/users');
+check('hr cannot manage users', r.status === 403, r);
 
 // Disable → immediate logout
 const salesId = (await call(a, 'GET', '/api/users')).data.users.find((u) => u.email === 'sales.test@walnutmedical.in').id;

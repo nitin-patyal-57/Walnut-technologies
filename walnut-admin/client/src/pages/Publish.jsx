@@ -72,7 +72,8 @@ export default function Publish() {
   });
 
   if (overview.isLoading) return <PageLoader />;
-  const canPublish = can('content:publish');
+  const canPublish = can('content:publish') || changedKeys.some((k) => can(`content:publish:${k}`));
+  const canRestore = can('content:publish');
 
   return (
     <>
@@ -142,7 +143,7 @@ export default function Publish() {
                     {v.deploy?.status && <> · <Badge tone={DEPLOY_TONE[v.deploy.status]}>{v.deploy.status === 'triggered' ? 'site rebuilt' : `deploy ${v.deploy.status}`}</Badge></>}
                   </p>
                 </div>
-                {i > 0 && canPublish && (
+                {i > 0 && canRestore && (
                   <Button variant="secondary" size="sm" icon={FiRotateCcw} onClick={() => setRestoreTarget(v)}>Restore</Button>
                 )}
               </li>

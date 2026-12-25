@@ -2,9 +2,9 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { audit } from '../lib/audit.js';
 import { defaultContentValue, loadAllContent, publishedSnapshot, same, triggerDeploy } from '../lib/content.js';
-import { badRequest, conflict, forbidden, notFound, parse } from '../lib/http.js';
-import { COLLECTIONS, getCollection, validateCollection } from '../content/schemas.js';
+import { badRequest, conflict, forbidden, notFound, parse, unauthorized } from '../lib/http.js';
 import { can } from '../lib/permissions.js';
+import { COLLECTIONS, getCollection, validateCollection } from '../content/schemas.js';
 import { requirePermission } from '../middleware/auth.js';
 import { Content, ContentVersion } from '../models/Content.js';
 
@@ -21,6 +21,20 @@ const countOf = (def, value) => {
   if (def.kind === 'pageText') return Object.keys(value || {}).length;
   return null;
 };
+
+// content:read / content:edit cover every section; a section-scoped grant
+// (content:read:<key>) covers only that one section. Runs after requireAuth,
+// so req.user is always present.
+const requireSection = (action) => (req, res, next) => {
+  if (!req.user) throw unauthorized();
+  const role = req.user.role;
+  if (can(role, `content:${action}`)) return next();
+  if (req.params.key && can(role, `content:${action}:${req.params.key}`)) return next();
+  throw forbidden();
+};
+
+const canPublishSection = (role, key) => can(role, 'content:publish') || can(role, `content:publish:${key}`);
+const hasAnyPublishPermission = (role) => can(role, 'content:publish') || COLLECTIONS.some((c) => can(role, `content:publish:${c.key}`));
 
 const visibleTo = (role) => COLLECTIONS.filter((def) => can(role, 'content:read') || can(role, `content:read:${def.key}`));
 
@@ -57,10 +71,14 @@ router.get('/schemas', requirePermission('content:read'), (req, res) => {
   res.json({ collections: COLLECTIONS });
 });
 
-router.get('/', requirePermission('content:read'), async (req, res) => {
+router.get('/', async (req, res) => {
+  const role = req.user.role;
+  // Scoped roles see only the sections they own — never the full index.
+  const visible = visibleTo(role);
+  if (!visible.length) throw forbidden();
   const docs = await loadAllContent();
   res.json({
-    collections: COLLECTIONS.map((def) => {
+    collections: visible.map((def) => {
       const doc = docs.get(def.key);
       return {
         key: def.key,
@@ -77,15 +95,23 @@ router.get('/', requirePermission('content:read'), async (req, res) => {
   });
 });
 
-router.get('/versions', requirePermission('content:read'), async (req, res) => {
-  const versions = await ContentVersion.find({}, { snapshot: 0 }).sort({ createdAt: -1 }).limit(50);
+router.get('/versions', async (req, res) => {
+  const role = req.user.role;
+  const fullRead = can(role, 'content:read');
+  if (!fullRead && !hasAnyPublishPermission(role)) throw forbidden();
+  const scopedKeys = fullRead ? null : COLLECTIONS.filter((c) => canPublishSection(role, c.key)).map((c) => c.key);
+  const filter = scopedKeys ? { changedKeys: { $in: scopedKeys } } : {};
+  const versions = await ContentVersion.find(filter, { snapshot: 0 }).sort({ createdAt: -1 }).limit(50);
   res.json({ versions });
 });
 
-router.post('/publish', requirePermission('content:publish'), async (req, res) => {
+router.post('/publish', async (req, res) => {
+  if (!hasAnyPublishPermission(req.user.role)) throw forbidden();
   const { note } = parse(z.object({ note: z.string().trim().max(300).optional() }), req.body || {});
   const docs = await loadAllContent();
-  const changed = [...docs.values()].filter((d) => !same(d.draft, d.published));
+  const changed = [...docs.values()].filter(
+    (d) => canPublishSection(req.user.role, d.key) && !same(d.draft, d.published ?? defaultContentValue(definitionOr404(d.key))),
+  );
   if (!changed.length) throw badRequest('There are no unpublished changes', 'NOTHING_TO_PUBLISH');
 
   const now = new Date();
@@ -146,7 +172,7 @@ router.post('/versions/:id/restore', requirePermission('content:publish'), async
   res.json({ version: { ...version.toObject(), snapshot: undefined }, deploy });
 });
 
-router.get('/:key', requirePermission('content:read'), async (req, res) => {
+router.get('/:key', requireSection('read'), async (req, res) => {
   const def = definitionOr404(req.params.key);
   const doc = await Content.findOne({ key: def.key });
   const fallback = defaultContentValue(def);
@@ -162,7 +188,7 @@ router.get('/:key', requirePermission('content:read'), async (req, res) => {
   });
 });
 
-router.put('/:key', requirePermission('content:edit'), async (req, res) => {
+router.put('/:key', requireSection('edit'), async (req, res) => {
   const def = definitionOr404(req.params.key);
   const { data, error } = validateCollection(def, req.body?.data);
   if (error) throw badRequest(error, 'VALIDATION');
@@ -206,7 +232,7 @@ router.put('/:key', requirePermission('content:edit'), async (req, res) => {
   res.json({ draft: doc.draft, changed: !same(doc.draft, doc.published ?? defaultContentValue(def)), draftUpdatedAt: doc.draftUpdatedAt });
 });
 
-router.post('/:key/discard', requirePermission('content:edit'), async (req, res) => {
+router.post('/:key/discard', requireSection('edit'), async (req, res) => {
   const def = definitionOr404(req.params.key);
   const doc = await Content.findOne({ key: def.key });
   if (!doc) throw notFound();

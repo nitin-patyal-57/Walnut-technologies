@@ -34,8 +34,8 @@ export const ROLE_HELP = {
   superadmin: 'Everything, including users, audit log and deleting leads',
   publisher: 'Edit content and publish it live, manage images',
   editor: 'Prepare content drafts and images — a Publisher makes them live',
-  sales: 'Contact, quote and resource leads',
-  hr: 'Job applications and résumés',
+  sales: 'Products page only — one section of the website content',
+  hr: 'Career section only (job openings, hiring process and publishing Career updates)',
   viewer: 'Read-only: content, images and enquiries',
 };
 

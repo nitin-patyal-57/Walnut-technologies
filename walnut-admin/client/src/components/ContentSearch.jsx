@@ -3,7 +3,15 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { FiSearch } from 'react-icons/fi';
 import { api } from '../lib/api';
+import { sectionLabel, whereIs } from '../lib/siteMap';
 import { Alert } from './ui';
+
+function placeOf(r) {
+  const place = whereIs(r.key, r.section);
+  const section = r.kind === 'pageText' && r.section ? sectionLabel(r.key, r.section) : r.section;
+  const trail = place ? [place.page.title, place.step?.title, place.step?.sections ? '' : section] : [r.group, r.label, section];
+  return trail.filter(Boolean).join(' › ');
+}
 
 // "Where do I change this?" — finds wording across every editable section.
 export default function ContentSearch({ children }) {
@@ -39,7 +47,7 @@ export default function ContentSearch({ children }) {
               <li key={`${r.key}-${i}`}>
                 <Link to={r.kind === 'pageText' ? `/content/${r.key}?q=${encodeURIComponent(term)}` : `/content/${r.key}`} className="block px-4 py-3 hover:bg-subtle/60">
                   <span className="block break-words font-medium">{r.text}</span>
-                  <span className="mt-0.5 block text-xs text-muted">{[r.group, r.label, r.section].filter(Boolean).join(' › ')}</span>
+                  <span className="mt-0.5 block text-xs text-muted">{placeOf(r)}</span>
                 </Link>
               </li>
             ))}

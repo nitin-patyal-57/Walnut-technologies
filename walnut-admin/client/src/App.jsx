@@ -1,4 +1,4 @@
-import { Link, Navigate, Outlet, createBrowserRouter, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, createBrowserRouter, useLocation, useParams } from 'react-router-dom';
 import { FiLock } from 'react-icons/fi';
 import { useAuth } from './auth/AuthContext';
 import Layout from './components/Layout';
@@ -33,16 +33,50 @@ function SignedOutOnly() {
   return <Outlet />;
 }
 
+function NoAccess() {
+  return (
+    <EmptyState icon={FiLock} title="No access">
+      Your role doesn't include this area. Ask a Super Admin if you need it. <Link to="/" className="text-accent underline">Go to my page</Link>
+    </EmptyState>
+  );
+}
+
 function Allow({ perm, children }) {
   const { can } = useAuth();
-  if (![].concat(perm).some(can)) {
-    return (
-      <EmptyState icon={FiLock} title="No access">
-        Your role doesn't include this area. Ask a Super Admin if you need it. <Link to="/" className="text-accent underline">Go to dashboard</Link>
-      </EmptyState>
-    );
-  }
+  if (![].concat(perm).some(can)) return <NoAccess />;
   return children;
+}
+
+// Where a role lands on `/` (after signing in) — or anywhere it has no
+// access. A section-scoped grant (content:read:<key>) sends the user
+// straight to that one page; HR and Sales never see the dashboard.
+function landingPath(user, can) {
+  const scoped = (user?.permissions || []).find((p) => p.startsWith('content:read:') && !p.endsWith(':*'));
+  if (scoped) return `/content/${scoped.slice('content:read:'.length)}`;
+  if (can('content:read')) return '/content';
+  if (can('leads:read') || can('applications:read')) return '/leads';
+  if (can('media:read')) return '/media';
+  return null;
+}
+
+function Home() {
+  const { user, can } = useAuth();
+  if (can('dashboard:view')) return <Dashboard />;
+  const path = landingPath(user, can);
+  return path ? <Navigate to={path} replace /> : <NoAccess />;
+}
+
+function ContentLanding() {
+  const { user, can } = useAuth();
+  if (can('content:read')) return <ContentIndex />;
+  // Scoped role: skip the index and go to its single section.
+  const path = landingPath(user, can);
+  return path && path !== '/content' ? <Navigate to={path} replace /> : <NoAccess />;
+}
+
+function ContentSection() {
+  const { key } = useParams();
+  return <Allow perm={['content:read', `content:read:${key}`]}><ContentEdit /></Allow>;
 }
 
 function NotFound() {
@@ -66,13 +100,13 @@ export const router = createBrowserRouter([
       {
         element: <Layout />,
         children: [
-          { path: '/', element: <Dashboard /> },
+          { path: '/', element: <Home /> },
           { path: '/leads', element: <Allow perm={['leads:read', 'applications:read']}><Leads /></Allow> },
           { path: '/leads/:id', element: <Allow perm={['leads:read', 'applications:read']}><LeadDetail /></Allow> },
-          { path: '/content', element: <Allow perm="content:read"><ContentIndex /></Allow> },
-          { path: '/content/:key', element: <Allow perm="content:read"><ContentEdit /></Allow> },
-          { path: '/publish', element: <Allow perm="content:read"><Publish /></Allow> },
-          { path: '/media', element: <Allow perm="media:read"><Media /></Allow> },
+          { path: '/content', element: <ContentLanding /> },
+          { path: '/content/:key', element: <ContentSection /> },
+          { path: '/publish', element: <Allow perm={['content:read', 'content:publish:careers', 'content:publish:careerPage']}><Publish /></Allow> },
+          { path: '/media', element: <Allow perm={['content:read', 'media:manage']}><Media /></Allow> },
           { path: '/users', element: <Allow perm="users:manage"><Users /></Allow> },
           { path: '/audit', element: <Allow perm="audit:read"><Audit /></Allow> },
           { path: '/security', element: <Security /> },

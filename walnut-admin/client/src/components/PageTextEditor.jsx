@@ -1,6 +1,7 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { FiChevronDown, FiChevronRight, FiRotateCcw, FiSearch } from 'react-icons/fi';
+import { orderSections, sectionLabel } from '../lib/siteMap';
 import { ImageInput } from './fields';
 import { Badge, EmptyState, cx } from './ui';
 
@@ -49,7 +50,12 @@ export default function PageTextEditor({ definition, value, onChange, readOnly }
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get('q') || '');
   const [filter, setFilter] = useState('all');
-  const [open, setOpen] = useState(() => new Set([definition.sections[0]?.title]));
+  const ordered = useMemo(() => orderSections(definition.key, definition.sections), [definition]);
+  // ?section=… (from the Website Content list) opens those parts and scrolls to the first.
+  const [wanted] = useState(() => params.getAll('section').filter((t) => ordered.some((s) => s.title === t)));
+  const [open, setOpen] = useState(() => new Set(wanted.length ? wanted : [ordered[0]?.title]));
+  const target = useRef(null);
+  useEffect(() => { target.current?.scrollIntoView({ block: 'start' }); }, []);
   // While filtering, keep a row in place even if typing makes it stop matching.
   const touched = useRef(new Set());
 
@@ -61,15 +67,15 @@ export default function PageTextEditor({ definition, value, onChange, readOnly }
     if (v === entry.text) delete next[entry.id];
     else next[entry.id] = v;
     // Catalog order, so undoing an edit by hand reads as "no changes".
-    const ordered = {};
-    for (const s of definition.sections) for (const e of s.entries) if (e.id in next) ordered[e.id] = next[e.id];
-    latest.current = ordered;
-    onChange(ordered);
+    const sorted = {};
+    for (const s of definition.sections) for (const e of s.entries) if (e.id in next) sorted[e.id] = next[e.id];
+    latest.current = sorted;
+    onChange(sorted);
   }, [definition, onChange]);
 
   const needle = q.trim().toLowerCase();
   const filtering = needle !== '' || filter !== 'all';
-  const sections = useMemo(() => definition.sections
+  const sections = useMemo(() => ordered
     .map((s) => ({
       ...s,
       shown: s.entries.filter((e) => {
@@ -79,7 +85,7 @@ export default function PageTextEditor({ definition, value, onChange, readOnly }
         return !needle || (value[e.id] ?? e.text).toLowerCase().includes(needle) || e.text.toLowerCase().includes(needle);
       }),
     }))
-    .filter((s) => s.shown.length), [definition, value, needle, filter, filtering]);
+    .filter((s) => s.shown.length), [ordered, value, needle, filter, filtering]);
 
   const toggle = (title) => setOpen((prev) => {
     const next = new Set(prev);
@@ -112,11 +118,11 @@ export default function PageTextEditor({ definition, value, onChange, readOnly }
         const isOpen = filtering || open.has(s.title);
         const edits = s.entries.filter((e) => e.id in value).length;
         return (
-          <section key={s.title} className="overflow-hidden rounded-lg border border-line">
+          <section key={s.title} ref={s.title === wanted[0] ? target : undefined} className="scroll-mt-20 overflow-hidden rounded-lg border border-line">
             <h2>
               <button type="button" disabled={filtering} onClick={() => toggle(s.title)} aria-expanded={isOpen} className="flex w-full items-center gap-2 bg-subtle/60 px-4 py-3 text-left font-semibold enabled:hover:text-accent">
                 {isOpen ? <FiChevronDown className="h-4 w-4 shrink-0" aria-hidden /> : <FiChevronRight className="h-4 w-4 shrink-0" aria-hidden />}
-                <span className="min-w-0 flex-1 truncate">{s.title}</span>
+                <span className="min-w-0 flex-1 truncate">{sectionLabel(definition.key, s.title)}</span>
                 {edits > 0 && <Badge tone="warn">{edits} edited</Badge>}
                 <span className="text-xs font-normal text-muted">{s.shown.length} item{s.shown.length === 1 ? '' : 's'}</span>
               </button>

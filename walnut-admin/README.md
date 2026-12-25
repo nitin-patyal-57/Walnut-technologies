@@ -158,6 +158,7 @@ client/
 1. Add the field to its collection in `server/src/content/schemas.js` (types: `text`, `textarea`, `url`, `email`, `image`, `number`, `tags`, `select`, `gradient`, `object`, `list`). The admin form and validation update automatically.
 2. Use it in the website component (it arrives through `src/data/content.js`).
 3. For a brand-new section, also add its key to `REQUIRED` in the website's `scripts/fetch-content.mjs` and an export in `src/data/content.js`.
+4. Place it on the Website Content screen in `client/src/lib/siteMap.js` (page order, and top-to-bottom order inside each page). `npm test` fails if a section is missing there.
 
 ### Page Text & Images
 Everything written directly in a website component (headings, paragraphs, button labels, form text, pictures, links, legal pages) is editable under **Page Text & Images**, with no schema work:

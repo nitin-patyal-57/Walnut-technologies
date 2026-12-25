@@ -1,19 +1,24 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  FiActivity, FiEdit3, FiGrid, FiImage, FiInbox, FiLogOut, FiMenu, FiMoon,
-  FiShield, FiSun, FiUploadCloud, FiUsers, FiX,
+  FiActivity, FiBriefcase, FiEdit3, FiGrid, FiImage, FiInbox, FiLayers, FiLogOut, FiMenu, FiMoon,
+  FiPackage, FiShield, FiSun, FiUploadCloud, FiUsers, FiX,
 } from 'react-icons/fi';
 import { useAuth } from '../auth/AuthContext';
 import { ROLE_LABELS } from '../lib/format';
 import { cx } from './ui';
 
+// `roles` shows an entry only to those roles (single-page links);
+// `hideFor` hides it from them (Media is a tool, not a page, for HR/Sales).
 const NAV = [
   { to: '/', label: 'Dashboard', icon: FiGrid, end: true, perm: 'dashboard:view' },
   { to: '/leads', label: 'Leads', icon: FiInbox, perm: ['leads:read', 'applications:read'] },
   { to: '/content', label: 'Website Content', icon: FiEdit3, perm: 'content:read' },
-  { to: '/publish', label: 'Publish & History', icon: FiUploadCloud, perm: 'content:read' },
-  { to: '/media', label: 'Media Library', icon: FiImage, perm: 'media:read' },
+  { to: '/content/careers', label: 'Job Openings', icon: FiBriefcase, perm: 'content:read:careers', roles: ['hr'] },
+  { to: '/content/careerPage', label: 'Hiring Process', icon: FiLayers, perm: 'content:read:careerPage', roles: ['hr'] },
+  { to: '/content/products', label: 'Products', icon: FiPackage, perm: 'content:read:products', roles: ['sales'] },
+  { to: '/publish', label: 'Publish & History', icon: FiUploadCloud, perm: ['content:read', 'content:publish:careers', 'content:publish:careerPage'] },
+  { to: '/media', label: 'Media Library', icon: FiImage, perm: 'media:read', hideFor: ['hr', 'sales'] },
   { to: '/users', label: 'Users', icon: FiUsers, perm: 'users:manage' },
   { to: '/audit', label: 'Audit Log', icon: FiActivity, perm: 'audit:read' },
 ];
@@ -35,7 +40,11 @@ export default function Layout() {
 
   useEffect(() => setOpen(false), [location.pathname]);
 
-  const items = NAV.filter((n) => [].concat(n.perm).some(can));
+  const items = NAV.filter(
+    (n) => (!n.roles || n.roles.includes(user.role))
+      && (!n.hideFor || !n.hideFor.includes(user.role))
+      && [].concat(n.perm).some(can),
+  );
   const initials = user.name.split(/\s+/).map((p) => p[0]).slice(0, 2).join('').toUpperCase();
 
   const sidebar = (
